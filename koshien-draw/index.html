@@ -130,7 +130,7 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
 .panel-title{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:850}
 .panel-title .icon{color:var(--coral)}
 .status-tag{font-size:10px;font-weight:850;letter-spacing:1.1px;color:#7b859c;background:#f1f3f7;border-radius:999px;padding:6px 10px}
-.status-tag.live{color:#d54865;background:#fff0f3}.status-tag.done{color:#348976;background:#eaf7f2}
+.status-tag.live{color:#d54865;background:#fff0f3}.status-tag.done{color:#348976;background:#eaf7f2}.status-tag.conflict{color:#a56820;background:#fff4df}
 .stage-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px 0 18px;position:relative;z-index:1}
 .turn-kicker{color:var(--coral);font:800 11px Arial,sans-serif;letter-spacing:2.3px;text-transform:uppercase;min-height:16px}
 .turn-name{font-size:clamp(25px,3vw,36px);line-height:1.25;margin-top:9px;font-weight:900;max-width:100%;word-break:break-word}
@@ -174,6 +174,7 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
 .roster-name .me{color:var(--blue);font-size:10px;margin-left:5px}
 .roster-state{font-size:10px;color:#949bad;margin-top:4px}
 .roster-state.now{color:var(--coral);font-weight:750}
+.roster-members{font-size:10px;color:#7f899e;line-height:1.5;margin-top:4px;word-break:break-word}
 .mini-remove{width:27px;height:27px;border:0;border-radius:8px;background:transparent;color:#a1a8b7;display:grid;place-items:center}
 .mini-remove:hover{background:#fff0f2;color:var(--coral)}
 .mini-remove .icon{width:15px;height:15px}
@@ -190,6 +191,8 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
 .group-member:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--group);flex:none}
 .group-member span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .group-member small{margin-left:auto;color:#a0a7b6;font:700 10px Arial,sans-serif}
+.group-conflict{margin:4px 12px 12px;padding:9px 10px;border:1px solid #eed9ac;background:#fff8e8;border-radius:10px;color:#8d642c}
+.group-conflict b{display:block;font-size:10px;margin-bottom:4px}.group-conflict p{font-size:10px;line-height:1.6;margin-top:3px}
 .group-empty{font-size:11px;color:#a1a8b7;text-align:center;padding:20px 0}
 .room-footnote{display:flex;align-items:flex-start;gap:8px;color:#9098aa;font-size:11px;line-height:1.7;margin-top:17px}
 .room-footnote .icon{width:15px;height:15px;margin-top:1px}
@@ -280,10 +283,10 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
       <div class="hero-copy">
         <span class="eyebrow">LoveLive! Series 同人活动</span>
         <h1>同台伙伴，<br>交给<em>这一刻。</em></h1>
-        <p>为甲子园小组对抗表演而生。邀请每位参与者进入房间，在自己的设备上依次抽签，让分组结果成为全场共同见证的高光时刻。</p>
+        <p>为甲子园小组对抗表演而生。邀请各节目代表进入房间，在自己的设备上依次抽签；系统会均衡分组，并回避同成员节目进入同一小组。</p>
         <div class="hero-features">
           <span class="hero-feature"><svg class="icon"><use href="#i-users"/></svg>多人实时同步</span>
-          <span class="hero-feature"><svg class="icon"><use href="#i-shield"/></svg>均衡随机分组</span>
+          <span class="hero-feature"><svg class="icon"><use href="#i-shield"/></svg>同成员冲突回避</span>
           <span class="hero-feature"><svg class="icon"><use href="#i-link"/></svg>链接一键邀请</span>
         </div>
       </div>
@@ -298,30 +301,31 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
     </div>
     <div class="resume-card" id="resumeCard" hidden>
       <svg class="icon"><use href="#i-history"/></svg>
-      <div class="resume-copy"><b>发现未结束的房主房间 <span id="resumeCode" style="display:inline;color:var(--coral);font-weight:800"></span></b><span id="resumeInfo">可以继续上次的抽签进度</span></div>
+      <div class="resume-copy"><b>发现未结束的主办房间 <span id="resumeCode" style="display:inline;color:var(--coral);font-weight:800"></span></b><span id="resumeInfo">可以继续上次的抽签进度</span></div>
       <button class="secondary-btn" id="resumeBtn">恢复房间</button>
       <button class="mini-remove" id="discardResumeBtn" title="删除恢复记录"><svg class="icon"><use href="#i-close"/></svg></button>
     </div>
     <div class="entry-grid">
       <form class="entry-card" id="createForm">
-        <div class="entry-head"><span class="entry-number">01</span><div><h2>创建抽签房间</h2><p>你是房主，也将作为第一位参与者加入</p></div></div>
+        <div class="entry-head"><span class="entry-number">01</span><div><h2>创建主办房间</h2><p>你只负责管理与公布结果，不会参与抽签</p></div></div>
         <div class="field-row">
-          <div class="field"><label for="hostName">你的昵称</label><input id="hostName" maxlength="16" placeholder="请输入昵称" autocomplete="nickname" required></div>
+          <div class="field"><label for="hostName">主办昵称</label><input id="hostName" maxlength="16" placeholder="仅用于活动标识" autocomplete="nickname" required></div>
           <div class="field"><label for="groupCount">小组数量</label><select id="groupCount"><option value="2">2 组</option><option value="3" selected>3 组</option><option value="4">4 组</option><option value="5">5 组</option><option value="6">6 组</option><option value="7">7 组</option><option value="8">8 组</option></select></div>
         </div>
         <button class="primary-btn entry-submit" id="createBtn" type="submit">创建房间<svg class="icon"><use href="#i-share"/></svg></button>
       </form>
       <form class="entry-card join" id="joinForm">
-        <div class="entry-head"><span class="entry-number">02</span><div><h2>加入抽签房间</h2><p>输入房主分享的 5 位房间码即可参与</p></div></div>
+        <div class="entry-head"><span class="entry-number">02</span><div><h2>节目代表加入</h2><p>一个节目对应一个抽签席位，由代表操作</p></div></div>
         <div class="field-row">
-          <div class="field"><label for="joinName">你的昵称</label><input id="joinName" maxlength="16" placeholder="请输入昵称" autocomplete="nickname" required></div>
+          <div class="field"><label for="joinName">节目名称</label><input id="joinName" maxlength="24" placeholder="请输入节目或组合名称" autocomplete="off" required></div>
           <div class="field"><label for="joinCode">房间码</label><input class="code-input" id="joinCode" maxlength="5" placeholder="ABCDE" autocomplete="off" required></div>
         </div>
-        <button class="primary-btn blue entry-submit" id="joinBtn" type="submit">加入房间<svg class="icon"><use href="#i-link"/></svg></button>
+        <div class="field"><label for="joinMembers">参演成员</label><input id="joinMembers" maxlength="300" placeholder="例如：千歌、曜、梨子（用顿号分隔）" autocomplete="off" required><p class="field-help">用于回避同成员节目同组，请完整填写所有参演成员。</p></div>
+        <button class="primary-btn blue entry-submit" id="joinBtn" type="submit">以节目代表身份加入<svg class="icon"><use href="#i-link"/></svg></button>
       </form>
     </div>
     <div class="form-status" id="landingStatus" role="status"></div>
-    <p class="landing-note">无需注册或下载。联机由公共 MQTT 服务中转，房主需在活动期间保持页面开启。<br>房间码仅用于本次活动，请勿在房间内传输敏感信息。</p>
+    <p class="landing-note">无需注册或下载。联机由公共 MQTT 服务中转，主办需在活动期间保持页面开启。<br>房间码仅用于本次活动，请勿在房间内传输敏感信息。</p>
   </section>
 
   <section id="room" hidden>
@@ -337,7 +341,7 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
         </div>
       </div>
       <div class="step-bar">
-        <div class="step" id="step1"><span class="step-num">1</span>成员集结</div><div class="step-line"></div>
+        <div class="step" id="step1"><span class="step-num">1</span>节目集结</div><div class="step-line"></div>
         <div class="step" id="step2"><span class="step-num">2</span>依次抽签</div><div class="step-line"></div>
         <div class="step" id="step3"><span class="step-num">3</span>分组完成</div>
       </div>
@@ -347,12 +351,12 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
         <div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-star"/></svg>抽签舞台</div><span class="status-tag" id="stageStatus">WAITING</span></div>
         <div class="stage-center">
           <div class="turn-kicker" id="turnKicker">GET READY</div>
-          <h2 class="turn-name" id="turnName">等待成员加入</h2>
-          <p class="turn-subtitle" id="turnSubtitle">分享邀请链接，让大家在自己的设备上加入房间</p>
+          <h2 class="turn-name" id="turnName">等待节目加入</h2>
+          <p class="turn-subtitle" id="turnSubtitle">分享邀请链接，让各节目代表在自己的设备上加入房间</p>
           <button class="lottery-button" id="drawBtn" disabled aria-label="点击抽签">
             <span class="ball-content"><svg class="icon"><use href="#i-ball"/></svg><b id="drawBtnText">尚未开始</b><small>DRAW THE LOT</small></span>
           </button>
-          <div class="stage-hint" id="stageHint">房主开始抽签后，将按名单顺序进行</div>
+          <div class="stage-hint" id="stageHint">主办开始抽签后，将按名单顺序进行</div>
           <div class="host-controls" id="hostWaitingControls" hidden>
             <button class="secondary-btn" id="shuffleBtn"><svg class="icon"><use href="#i-shuffle"/></svg>随机排序</button>
             <button class="primary-btn" id="startBtn">开始抽签<svg class="icon"><use href="#i-star"/></svg></button>
@@ -369,16 +373,16 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
         <div class="progress-area"><div class="progress-meta"><span id="progressLabel">抽签进度</span><span id="progressText">0 / 0</span></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
       </section>
       <aside class="panel roster-card">
-        <div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-users"/></svg>参与名单 <span style="font-size:10px;color:#9aa2b3;font-weight:500">按此顺序</span></div><span class="roster-count" id="rosterCount">0 人</span></div>
+        <div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-users"/></svg>节目名单 <span style="font-size:10px;color:#9aa2b3;font-weight:500">按此顺序</span></div><span class="roster-count" id="rosterCount">0 个节目</span></div>
         <ol class="roster-list" id="rosterList"></ol>
-        <div class="room-footnote"><svg class="icon"><use href="#i-info"/></svg><span id="rosterNote">只有轮到自己时，抽签按钮才会点亮。网络断开后重新进入同一房间即可恢复身份。</span></div>
+        <div class="room-footnote"><svg class="icon"><use href="#i-info"/></svg><span id="rosterNote">只有轮到本节目时，代表的抽签按钮才会点亮。参演成员用于检查同成员节目冲突。</span></div>
       </aside>
     </div>
     <section class="panel groups-section">
       <div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-users"/></svg>实时分组看板</div><span class="status-tag" id="balanceTag">自动均衡分配</span></div>
       <div class="group-grid" id="groupGrid"></div>
     </section>
-    <div class="room-footnote"><svg class="icon"><use href="#i-shield"/></svg><span>随机签池由房主端生成，每一签对应一个小组席位；正常完成时，任意两组人数差不超过 1。公共页面仅同步昵称与抽签结果。</span></div>
+    <div class="room-footnote"><svg class="icon"><use href="#i-shield"/></svg><span>签池由主办端生成，同时满足节目数量均衡与成员回避规则。节目名称和参演名单仅用于本次活动分组。</span></div>
   </section>
 </main>
 <footer class="site-footer">非官方同人活动工具 · 为每一份热爱与同台相遇而制作<br>LOVE LIVE! SERIES FAN EVENT / SCHOOL IDOL KOSHIEN</footer>
@@ -389,6 +393,7 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
     <div class="field"><label for="settingsTitle">活动名称</label><input id="settingsTitle" maxlength="30" required></div>
     <div class="field"><label for="settingsCount">小组数量</label><select id="settingsCount"><option value="2">2 组</option><option value="3">3 组</option><option value="4">4 组</option><option value="5">5 组</option><option value="6">6 组</option><option value="7">7 组</option><option value="8">8 组</option></select></div>
     <div class="field"><label for="settingsNames">小组名称</label><textarea id="settingsNames" rows="2" placeholder="A 组，B 组，C 组"></textarea><p class="field-help">使用逗号分隔，留空则自动命名。名称数量需与小组数量一致。</p></div>
+    <div class="field"><label for="settingsConflictMode">同成员节目撞组时</label><select id="settingsConflictMode"><option value="strict">严格回避：找不到无冲突方案就不开始</option><option value="soft">尽量回避：尽量减少冲突并明确标出</option></select><p class="field-help">若同一成员参演的节目数超过小组数，严格回避通常无解。</p></div>
     <div class="form-status" id="settingsStatus"></div>
     <div class="dialog-actions"><button type="button" class="secondary-btn" data-close="settingsDialog">取消</button><button type="submit" class="primary-btn">保存设置</button></div>
   </form>
@@ -431,7 +436,7 @@ let confirmAction = null;
 let drawPending = false;
 let hostLastSeen = 0;
 const NET = {
-  role:null, room:'', myId:'', name:'', client:null, connected:false, brokerIdx:0,
+  role:null, room:'', myId:'', name:'', members:[], client:null, connected:false, brokerIdx:0,
   joined:false, generation:0, heartbeat:null, ping:null, joinTimeout:null, lastSeen:{}, processed:new Set()
 };
 
@@ -458,15 +463,25 @@ function makeCode(){
   for(let i=0;i<5;i++)s+=chars[randomInt(chars.length)];
   return s;
 }
-function cleanName(value){return String(value||'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,16)}
+function cleanName(value){return String(value||'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,24)}
+function cleanMembers(value){
+  const list=Array.isArray(value)?value:String(value||'').split(/[,，、;；\n]/);
+  const seen=new Set();
+  return list.map(name=>String(name||'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,20)).filter(name=>{
+    const key=name.toLowerCase();return name&&!seen.has(key)&&seen.add(key);
+  }).slice(0,40);
+}
 function cleanCode(value){return String(value||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,5)}
 function safeGet(key){try{return localStorage.getItem(key)}catch(e){return null}}
 function safeSet(key,value){try{localStorage.setItem(key,value)}catch(e){}}
 function safeRemove(key){try{localStorage.removeItem(key)}catch(e){}}
+function sessionGet(key){try{return sessionStorage.getItem(key)}catch(e){return null}}
+function sessionSet(key,value){try{sessionStorage.setItem(key,value)}catch(e){}}
+function sessionRemove(key){try{sessionStorage.removeItem(key)}catch(e){}}
 function esc(value){return String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function topic(){return 'lovelive-koshien-draw/v1/room/'+NET.room}
 function groupDefaults(count){return Array.from({length:count},(_,i)=>({name:String.fromCharCode(65+i)+' 组'}))}
-function statusName(status){return {waiting:'成员集结中',active:'抽签进行中',complete:'分组已完成'}[status]||'正在同步'}
+function statusName(status){return {waiting:'节目集结中',active:'抽签进行中',complete:'分组已完成'}[status]||'正在同步'}
 function participantDone(p){return p.group!==null||p.skipped}
 function drawnCount(){return state?state.participants.filter(p=>p.group!==null).length:0}
 function resolvedCount(){return state?state.participants.filter(participantDone).length:0}
@@ -474,24 +489,23 @@ function currentParticipant(){return state&&state.turn>=0?state.participants[sta
 function isHost(){return NET.role==='host'}
 function inviteLink(){const u=new URL(location.href);u.search='?room='+encodeURIComponent(NET.room);u.hash='';return u.toString()}
 
-function initialState(hostId,name,count){
-  return {version:1,title:'学园偶像甲子园 · 分组抽签',status:'waiting',groups:groupDefaults(count),
-    participants:[{id:hostId,name,host:true,online:true,group:null,skipped:false,drawOrder:0}],
-    records:[],turn:0,revision:0,createdAt:Date.now()};
+function initialState(name,count){
+  return {version:1,title:'学园偶像甲子园 · 分组抽签',organizer:name,status:'waiting',groups:groupDefaults(count),conflictMode:'strict',
+    participants:[],records:[],turn:0,revision:0,createdAt:Date.now()};
 }
 function normalizeState(raw){
   if(!raw||raw.version!==1||!Array.isArray(raw.groups)||!Array.isArray(raw.participants))return null;
-  if(raw.groups.length<2||raw.groups.length>8||raw.participants.length<1||raw.participants.length>60)return null;
+  if(raw.groups.length<2||raw.groups.length>8||raw.participants.length>60)return null;
   const groups=raw.groups.slice(0,8).map((g,i)=>({name:String(g&&g.name||String.fromCharCode(65+i)+' 组').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,12)||String.fromCharCode(65+i)+' 组'}));
   const ids=new Set();
   const participants=raw.participants.slice(0,60).map(p=>({
-    id:String(p.id||'').slice(0,40),name:cleanName(p.name)||'未命名成员',host:!!p.host,online:!!p.online,
+    id:String(p.id||'').slice(0,40),name:cleanName(p.name)||'未命名节目',host:!!p.host,online:!!p.online,members:cleanMembers(p.members),
     group:Number.isInteger(p.group)&&p.group>=0&&p.group<groups.length?p.group:null,
     skipped:!!p.skipped,drawOrder:Number.isInteger(p.drawOrder)?p.drawOrder:0
-  })).filter(p=>p.id&&!ids.has(p.id)&&ids.add(p.id));
-  if(!participants.length)return null;
-  const records=Array.isArray(raw.records)?raw.records.slice(-60).map((r,i)=>({playerId:String(r.playerId||''),name:cleanName(r.name)||'成员',group:Number.isInteger(r.group)&&r.group>=0&&r.group<groups.length?r.group:0,no:i+1})): [];
+  })).filter(p=>p.id&&!p.host&&!ids.has(p.id)&&ids.add(p.id));
+  const records=Array.isArray(raw.records)?raw.records.slice(-60).map((r,i)=>({playerId:String(r.playerId||''),name:cleanName(r.name)||'节目',group:Number.isInteger(r.group)&&r.group>=0&&r.group<groups.length?r.group:0,no:i+1})): [];
   return {version:1,title:String(raw.title||'学园偶像甲子园 · 分组抽签').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,30)||'学园偶像甲子园 · 分组抽签',
+    organizer:cleanName(raw.organizer)||'主办',conflictMode:raw.conflictMode==='soft'?'soft':'strict',
     status:['waiting','active','complete'].includes(raw.status)?raw.status:'waiting',groups,participants,records,
     turn:Number.isInteger(raw.turn)?Math.max(-1,Math.min(participants.length-1,raw.turn)):0,
     revision:Number.isInteger(raw.revision)?raw.revision:0,createdAt:Number(raw.createdAt)||Date.now()};
@@ -505,12 +519,12 @@ function saveHost(){
 }
 function playerIdentity(room){
   const key='koshien-draw-player-'+room;
-  try{const v=JSON.parse(safeGet(key));if(v&&v.id)return v}catch(e){}
-  const value={id:uid(),name:''};safeSet(key,JSON.stringify(value));return value;
+  try{const v=JSON.parse(sessionGet(key));if(v&&v.id)return v}catch(e){}
+  const value={id:uid(),name:'',members:[]};sessionSet(key,JSON.stringify(value));return value;
 }
 function savePlayerName(){
   if(!NET.room||!NET.myId)return;
-  safeSet('koshien-draw-player-'+NET.room,JSON.stringify({id:NET.myId,name:NET.name}));
+  sessionSet('koshien-draw-player-'+NET.room,JSON.stringify({id:NET.myId,name:NET.name,members:NET.members}));
 }
 
 function setLandingStatus(text,success=false){$('landingStatus').textContent=text;$('landingStatus').classList.toggle('success',success)}
@@ -541,7 +555,7 @@ function renderConnection(){
   const badge=$('netBadge');if(!NET.room)return;
   const online=NET.connected&&(isHost()||Date.now()-hostLastSeen<25000);
   badge.classList.toggle('offline',!online);
-  $('netLabel').textContent=!NET.connected?'连接中断，重连中':isHost()?'房主在线':online?'实时同步中':'等待房主重连';
+  $('netLabel').textContent=!NET.connected?'连接中断，重连中':isHost()?'主办在线':online?'实时同步中':'等待主办重连';
 }
 function render(){
   if(!state)return;
@@ -564,54 +578,60 @@ function renderStage(){
   $('skipBtn').disabled=!current;
   const btn=$('drawBtn');btn.disabled=!myTurn;btn.classList.toggle('my-turn',!!myTurn);btn.classList.toggle('drawing',drawPending);
   if(waiting){
-    $('turnKicker').textContent='GET READY';$('turnName').textContent=total<2?'等待成员加入':'成员集结完成';
-    $('turnSubtitle').textContent=isHost()?'确认名单与顺序后，由你开启本轮抽签':'等待房主确认名单并开始抽签';
+    $('turnKicker').textContent='GET READY';$('turnName').textContent=total<2?'等待节目加入':'节目集结完成';
+    $('turnSubtitle').textContent=isHost()?'确认节目、参演成员与顺序后，由你开启本轮抽签':'等待主办确认节目名单并开始抽签';
     $('drawBtnText').textContent='尚未开始';
-    $('stageHint').innerHTML=total<state.groups.length?'至少需要 <strong>'+state.groups.length+' 位成员</strong>，才能均分到 '+state.groups.length+' 个小组':isHost()?'当前 '+total+' 位成员，点击「开始抽签」后顺序将锁定':'分享当前页面给伙伴，可邀请更多成员加入';
+    const modeText=state.conflictMode==='strict'?'严格回避同成员冲突':'尽量回避并标注冲突';
+    $('stageHint').innerHTML=total<state.groups.length?'至少需要 <strong>'+state.groups.length+' 个节目</strong>，才能分到 '+state.groups.length+' 个小组':isHost()?'当前 '+total+' 个节目 · '+modeText:'分享当前页面给其他节目代表，可邀请更多节目加入';
   }else if(active&&current){
     $('turnKicker').textContent='DRAW NO. '+String(drawnCount()+1).padStart(2,'0');
     $('turnName').textContent=current.name;
-    $('turnSubtitle').textContent=current.id===NET.myId?'轮到你了，点击下方的命运之球':'请 '+current.name+' 在自己的设备上点击抽签';
+    $('turnSubtitle').textContent=current.id===NET.myId?'轮到本节目了，点击下方的命运之球':'请「'+current.name+'」的节目代表在自己的设备上点击抽签';
     $('drawBtnText').textContent=drawPending?'开启中':current.id===NET.myId?'点击抽签':'等待抽签';
-    $('stageHint').innerHTML=current.id===NET.myId?'只轮到你时按钮才会点亮，<strong>结果将对全员公开</strong>':'其他成员请稍候，结果揭晓后自动进入下一位';
+    $('stageHint').innerHTML=current.id===NET.myId?'只轮到本节目时按钮才会点亮，<strong>结果将对全员公开</strong>':'其他节目请稍候，结果揭晓后自动进入下一位';
   }else{
-    $('turnKicker').textContent='ALL MEMBERS READY';$('turnName').textContent='分组结果已诞生';
+    $('turnKicker').textContent='ALL PROGRAMS READY';$('turnName').textContent='分组结果已诞生';
     $('turnSubtitle').textContent='每一组都是全新的舞台，期待大家的同台表演';
     $('drawBtnText').textContent='抽签完成';$('stageHint').textContent='可复制分组结果，分享到活动群聊';
   }
   $('progressText').textContent=resolved+' / '+total;$('progressLabel').textContent=complete?'本轮抽签完成':'抽签进度';
   $('progressFill').style.width=(total?resolved/total*100:0)+'%';
-  if(!me&&NET.joined)$('stageHint').textContent='正在同步参与身份，请稍候';
+  if(NET.role==='guest'&&!me&&NET.joined)$('stageHint').textContent='正在同步节目身份，请稍候';
 }
 function renderRoster(){
-  $('rosterCount').textContent=state.participants.length+' 人';
+  $('rosterCount').textContent=state.participants.length+' 个节目';
   const current=currentParticipant();
   $('rosterList').innerHTML=state.participants.map((p,i)=>{
     const isCurrent=state.status==='active'&&current&&current.id===p.id;
     let status=p.skipped?'已跳过':p.group!==null?'已加入 '+state.groups[p.group].name:isCurrent?'当前回合':'等待抽签';
-    if(state.status==='waiting')status=p.host?'房主 · 已就位':p.online?'已就位':'等待重连';
-    else if(!p.online&&!p.host&&p.group===null&&!p.skipped)status+=' · 离线';
+    if(state.status==='waiting')status=p.online?'已就位':'等待重连';
+    else if(!p.online&&p.group===null&&!p.skipped)status+=' · 离线';
     return '<li class="roster-item '+(isCurrent?'current ':'')+(p.group!==null?'drawn ':'')+(!p.online?'offline':'')+'">'+
-      '<span class="order-num">'+String(i+1).padStart(2,'0')+'</span><div class="roster-person"><div class="roster-name">'+esc(p.name)+(p.id===NET.myId?'<span class="me">我</span>':'')+'</div><div class="roster-state '+(isCurrent?'now':'')+'">'+esc(status)+'</div></div>'+
-      (isHost()&&state.status==='waiting'&&!p.host?'<button class="mini-remove" data-remove="'+esc(p.id)+'" title="移出 '+esc(p.name)+'"><svg class="icon"><use href="#i-close"/></svg></button>':'')+'</li>'
-  }).join('')||'<li class="empty-roster">等待成员加入</li>';
+      '<span class="order-num">'+String(i+1).padStart(2,'0')+'</span><div class="roster-person"><div class="roster-name">'+esc(p.name)+(p.id===NET.myId?'<span class="me">本节目</span>':'')+'</div><div class="roster-state '+(isCurrent?'now':'')+'">'+esc(status)+'</div><div class="roster-members">参演：'+esc((p.members||[]).join('、')||'未填写')+'</div></div>'+
+      (isHost()&&state.status==='waiting'?'<button class="mini-remove" data-remove="'+esc(p.id)+'" title="移出 '+esc(p.name)+'"><svg class="icon"><use href="#i-close"/></svg></button>':'')+'</li>'
+  }).join('')||'<li class="empty-roster">主办不参与抽签，等待各节目代表加入</li>';
 }
 function renderGroups(){
+  const conflicts=currentConflicts();
   $('groupGrid').innerHTML=state.groups.map((g,i)=>{
     const members=state.participants.filter(p=>p.group===i).sort((a,b)=>a.drawOrder-b.drawOrder),c=COLORS[i%COLORS.length];
-    return '<article class="group-card" style="--group:'+c.color+';--group-soft:'+c.soft+'"><div class="group-head"><i class="group-color"></i><h3>'+esc(g.name)+'</h3><span>'+members.length+' 人</span></div><div class="group-members">'+
-      (members.length?members.map(p=>'<div class="group-member"><span>'+esc(p.name)+'</span><small>NO.'+String(p.drawOrder).padStart(2,'0')+'</small></div>').join(''):'<div class="group-empty">等待命运分配</div>')+'</div></article>'
+    const related=conflicts.filter(conflict=>conflict.group===i);
+    return '<article class="group-card" style="--group:'+c.color+';--group-soft:'+c.soft+'"><div class="group-head"><i class="group-color"></i><h3>'+esc(g.name)+'</h3><span>'+members.length+' 个节目</span></div><div class="group-members">'+
+      (members.length?members.map(p=>'<div class="group-member" title="参演成员：'+esc((p.members||[]).join('、'))+'"><span>'+esc(p.name)+'</span><small>NO.'+String(p.drawOrder).padStart(2,'0')+'</small></div>').join(''):'<div class="group-empty">等待命运分配</div>')+'</div>'+
+      (related.length?'<div class="group-conflict"><b>同成员冲突</b>'+related.map(item=>'<p>'+esc(item.a.name)+' × '+esc(item.b.name)+'<br>共同成员：'+esc(item.members.join('、'))+'</p>').join('')+'</div>':'')+'</article>'
   }).join('');
   const counts=state.groups.map((_,i)=>state.participants.filter(p=>p.group===i).length);
-  const balanced=counts.length&&Math.max(...counts)-Math.min(...counts)<=1;
-  $('balanceTag').textContent=drawnCount()===0?'自动均衡分配':balanced?'当前分配均衡':'含跳过回合';
-  $('balanceTag').classList.toggle('done',state.status==='complete'&&balanced);
+  const balanced=counts.length&&Math.max(...counts)-Math.min(...counts)<=1,tag=$('balanceTag');
+  tag.textContent=drawnCount()===0?(state.conflictMode==='strict'?'均衡分组 · 严格回避':'均衡分组 · 尽量回避'):conflicts.length?'存在 '+conflicts.length+' 处同成员冲突':balanced?'分配均衡 · 无同成员冲突':'含跳过回合 · 无同成员冲突';
+  tag.classList.toggle('done',state.status==='complete'&&balanced&&!conflicts.length);tag.classList.toggle('conflict',conflicts.length>0);
 }
 function resultText(){
   if(!state)return'';
   const lines=[state.title,'房间码：'+NET.room,''];
-  state.groups.forEach((g,i)=>{const members=state.participants.filter(p=>p.group===i).sort((a,b)=>a.drawOrder-b.drawOrder);lines.push('【'+g.name+'】 '+(members.length?members.map(p=>p.name).join('、'):'暂无成员'))});
+  state.groups.forEach((g,i)=>{const members=state.participants.filter(p=>p.group===i).sort((a,b)=>a.drawOrder-b.drawOrder);lines.push('【'+g.name+'】 '+(members.length?members.map(p=>p.name).join('、'):'暂无节目'))});
   const skipped=state.participants.filter(p=>p.skipped);if(skipped.length)lines.push('【未参与】 '+skipped.map(p=>p.name).join('、'));
+  const conflicts=currentConflicts();lines.push('','【同成员冲突】'+(conflicts.length?'':' 无'));
+  conflicts.forEach(item=>lines.push(item.a.name+' × '+item.b.name+'（共同成员：'+item.members.join('、')+'）'));
   lines.push('','—— 学园偶像甲子园 · 分组抽签');return lines.join('\n');
 }
 
@@ -659,21 +679,21 @@ function connect(order,onReady,onFail){
 }
 function createRoom(name,count){
   dropClient();hideReveal();NET.role='host';NET.room=makeCode();NET.myId=uid();NET.name=name;NET.joined=true;NET.lastSeen={};NET.processed=new Set();
-  state=initialState(NET.myId,name,count);drawDeck=[];safeSet(NAME_KEY,name);saveHost();setRoomUrl(NET.room);showRoom();
+  state=initialState(name,count);drawDeck=[];safeSet(NAME_KEY,name);saveHost();setRoomUrl(NET.room);showRoom();
   setLandingStatus('');connect([0,1],()=>{startHostTimers();publishState();saveHost();toast('房间创建成功，快邀请伙伴加入吧')},err=>{toast(err)});
 }
-function joinRoom(code,name){
+function joinRoom(code,name,members){
   dropClient();hideReveal();const identity=playerIdentity(code);
-  NET.role='guest';NET.room=code;NET.myId=identity.id;NET.name=name;NET.joined=false;NET.brokerIdx=0;state=null;hostLastSeen=0;
+  NET.role='guest';NET.room=code;NET.myId=identity.id;NET.name=name;NET.members=cleanMembers(members);NET.joined=false;NET.brokerIdx=0;state=null;hostLastSeen=0;
   safeSet(NAME_KEY,name);savePlayerName();setLandingStatus('正在连接房间 '+code+' …');
   $('joinBtn').disabled=true;$('joinBtn').textContent='正在加入…';
   connect([0,1],()=>{
     sendHello();
-    NET.joinTimeout=setTimeout(()=>{if(!NET.joined){setLandingStatus('未找到房间，或房主当前不在线。请核对房间码并确认房主页面已开启。');resetJoinButton()}},12000);
+    NET.joinTimeout=setTimeout(()=>{if(!NET.joined){setLandingStatus('未找到房间，或主办当前不在线。请核对房间码并确认主办页面已开启。');resetJoinButton()}},12000);
   },err=>{setLandingStatus(err);resetJoinButton()});
 }
-function resetJoinButton(){$('joinBtn').disabled=false;$('joinBtn').innerHTML='加入房间<svg class="icon"><use href="#i-link"/></svg>'}
-function sendHello(){if(NET.role==='guest'&&NET.connected)send({type:'hello',id:NET.myId,name:NET.name})}
+function resetJoinButton(){$('joinBtn').disabled=false;$('joinBtn').innerHTML='以节目代表身份加入<svg class="icon"><use href="#i-link"/></svg>'}
+function sendHello(){if(NET.role==='guest'&&NET.connected)send({type:'hello',id:NET.myId,name:NET.name,members:NET.members})}
 function welcomeGuest(){
   NET.joined=true;hostLastSeen=Date.now();if(NET.joinTimeout){clearTimeout(NET.joinTimeout);NET.joinTimeout=null}
   resetJoinButton();savePlayerName();setLandingStatus('');setRoomUrl(NET.room);startGuestTimers();showRoom();
@@ -690,7 +710,7 @@ function restoreHost(save){
 function leaveRoom(){
   if(!NET.room)return;
   const wasHost=isHost();
-  if(wasHost){send({type:'roomClosed'});clearRetained();safeRemove(HOST_SAVE_KEY)}else{send({type:'leave',id:NET.myId});safeRemove('koshien-draw-player-'+NET.room)}
+  if(wasHost){send({type:'roomClosed'});clearRetained();safeRemove(HOST_SAVE_KEY)}else{send({type:'leave',id:NET.myId});sessionRemove('koshien-draw-player-'+NET.room)}
   dropClient();NET.role=null;NET.room='';NET.myId='';clearRoomUrl();resetJoinButton();showLanding();
 }
 function handleMessage(raw){
@@ -709,20 +729,22 @@ function handleMessage(raw){
     else if(msg.type==='joinError'||msg.type==='roomLocked'){
       setLandingStatus(msg.message||'无法加入该房间');dropClient();NET.role=null;resetJoinButton();clearRoomUrl();
     }else if(msg.type==='roomClosed'){
-      dropClient();NET.role=null;NET.room='';clearRoomUrl();showLanding();setLandingStatus('房主已关闭房间，本轮抽签已结束。');resetJoinButton();
+      dropClient();NET.role=null;NET.room='';clearRoomUrl();showLanding();setLandingStatus('主办已关闭房间，本轮抽签已结束。');resetJoinButton();
     }
   }
 }
 function hostHello(msg){
   const id=String(msg.id||'').slice(0,40);if(!id||!state)return;
-  const name=cleanName(msg.name);if(!name){send({type:'joinError',to:id,message:'请输入有效昵称'});return}
+  const name=cleanName(msg.name),members=cleanMembers(msg.members);
+  if(!name){send({type:'joinError',to:id,message:'请输入有效的节目名称'});return}
+  if(!members.length){send({type:'joinError',to:id,message:'请填写参演成员，以便检查同成员节目冲突'});return}
   let p=state.participants.find(x=>x.id===id);
   if(!p){
-    if(state.status!=='waiting'){send({type:'roomLocked',to:id,message:'本轮抽签已经开始，暂时无法加入。请联系房主重新开始一轮。'});return}
-    if(state.participants.length>=60){send({type:'roomLocked',to:id,message:'房间已达到 60 人上限。'});return}
-    if(state.participants.some(x=>x.name.toLowerCase()===name.toLowerCase())){send({type:'joinError',to:id,message:'这个昵称已被使用，请换一个昵称再加入。'});return}
-    p={id,name,host:false,online:true,group:null,skipped:false,drawOrder:0};state.participants.push(p);
-  }else{p.name=name;p.online=true}
+    if(state.status!=='waiting'){send({type:'roomLocked',to:id,message:'本轮抽签已经开始，暂时无法加入。请联系主办重新开始一轮。'});return}
+    if(state.participants.length>=60){send({type:'roomLocked',to:id,message:'房间已达到 60 个节目上限。'});return}
+    if(state.participants.some(x=>x.name.toLowerCase()===name.toLowerCase())){send({type:'joinError',to:id,message:'这个节目名称已被使用，请修改名称后再加入。'});return}
+    p={id,name,members,host:false,online:true,group:null,skipped:false,drawOrder:0};state.participants.push(p);
+  }else{if(state.status==='waiting'){p.name=name;p.members=members}p.online=true}
   NET.lastSeen[id]=Date.now();send({type:'welcome',to:id});state.revision++;saveHost();publishState();render();
 }
 function hostPing(msg){
@@ -734,17 +756,78 @@ function hostLeave(id){
   if(state.status==='waiting')state.participants.splice(i,1);else state.participants[i].online=false;
   delete NET.lastSeen[id];state.revision++;saveHost();publishState();render();
 }
-function buildDeck(){
-  const slots=[];for(let i=0;i<state.participants.length;i++)slots.push(i%state.groups.length);return shuffled(slots);
+function sharedMembers(a,b){
+  const right=new Set((b.members||[]).map(name=>name.toLowerCase()));
+  return (a.members||[]).filter(name=>right.has(name.toLowerCase()));
 }
-function rebuildDeck(){
-  if(!state)return drawDeck=[];
-  const remaining=state.participants.filter(p=>!participantDone(p));
-  const counts=state.groups.map((_,i)=>state.participants.filter(p=>p.group===i).length);
-  const slots=[];
-  remaining.forEach(()=>{let min=Math.min(...counts);const choices=counts.map((n,i)=>n===min?i:-1).filter(i=>i>=0);const pick=choices[randomInt(choices.length)];slots.push(pick);counts[pick]++});
-  drawDeck=shuffled(slots);return drawDeck;
+function currentConflicts(){
+  if(!state)return[];
+  const conflicts=[];
+  for(let i=0;i<state.participants.length;i++)for(let j=i+1;j<state.participants.length;j++){
+    const a=state.participants[i],b=state.participants[j];
+    if(a.group===null||a.group!==b.group)continue;
+    const members=sharedMembers(a,b);if(members.length)conflicts.push({a,b,members,group:a.group});
+  }
+  return conflicts;
 }
+function planDeck(remainingOnly){
+  const programs=state.participants,n=programs.length,groupCount=state.groups.length;
+  const overlaps=Array.from({length:n},()=>Array(n));
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)overlaps[i][j]=overlaps[j][i]=sharedMembers(programs[i],programs[j]);
+  const targets=[],counts=Array(groupCount).fill(0),groupPrograms=Array.from({length:groupCount},()=>[]);
+  programs.forEach((p,i)=>{
+    if(p.group!==null){counts[p.group]++;groupPrograms[p.group].push(i)}
+    if(remainingOnly?!participantDone(p):true)targets.push(i);
+  });
+  if(!targets.length)return[];
+  const capacities=counts.slice();
+  for(let k=0;k<targets.length;k++){
+    const min=Math.min(...capacities),choices=capacities.map((v,i)=>v===min?i:-1).filter(i=>i>=0);
+    capacities[choices[randomInt(choices.length)]]++;
+  }
+  const degree=new Map(targets.map(i=>[i,programs.reduce((sum,p,j)=>sum+(i!==j&&!p.skipped&&overlaps[i][j].length?1:0),0)]));
+  const order=shuffled(targets).sort((a,b)=>degree.get(b)-degree.get(a));
+  const baseAssignments=programs.map(p=>p.group),initialGroups=groupPrograms.map(list=>list.slice());
+  let solution=null,nodes=0,stopped=false;const deadline=Date.now()+1800;
+  function search(pos,assignment,used,groups){
+    if(solution||stopped)return;
+    if(pos===order.length){solution=assignment.slice();return}
+    if(++nodes>150000||(nodes%512===0&&Date.now()>deadline)){stopped=true;return}
+    const idx=order[pos];
+    for(const group of shuffled(Array.from({length:groupCount},(_,i)=>i))){
+      if(used[group]>=capacities[group]||groups[group].some(other=>overlaps[idx][other].length))continue;
+      assignment[idx]=group;used[group]++;groups[group].push(idx);
+      search(pos+1,assignment,used,groups);
+      groups[group].pop();used[group]--;assignment[idx]=null;
+      if(solution||stopped)return;
+    }
+  }
+  search(0,baseAssignments.slice(),counts.slice(),initialGroups.map(list=>list.slice()));
+  if(!solution&&state.conflictMode==='soft'){
+    let bestScore=Infinity,best=null;
+    for(let attempt=0;attempt<240;attempt++){
+      const assignment=baseAssignments.slice(),used=counts.slice(),groups=initialGroups.map(list=>list.slice());
+      for(const idx of order){
+        let min=Infinity;let scored=[];
+        for(let group=0;group<groupCount;group++){
+          if(used[group]>=capacities[group])continue;
+          const score=groups[group].reduce((sum,other)=>sum+(overlaps[idx][other].length?1:0),0);
+          if(score<min){min=score;scored=[group]}else if(score===min)scored.push(group);
+        }
+        const group=scored[randomInt(scored.length)];
+        assignment[idx]=group;used[group]++;groups[group].push(idx);
+      }
+      let score=0;
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(assignment[i]!==null&&assignment[i]===assignment[j]&&overlaps[i][j].length)score++;
+      if(score<bestScore){bestScore=score;best=assignment.slice();if(score===0)break}
+    }
+    solution=best;
+  }
+  if(!solution)return null;
+  return targets.slice().reverse().map(idx=>solution[idx]);
+}
+function buildDeck(){return planDeck(false)}
+function rebuildDeck(){drawDeck=planDeck(true);return drawDeck}
 function advanceTurn(){
   const next=state.participants.findIndex((p,i)=>i>state.turn&&!participantDone(p));
   if(next>=0)state.turn=next;else{state.turn=-1;state.status='complete'}
@@ -754,7 +837,7 @@ function hostDraw(id,requestId){
   if(NET.processed.has(requestId))return;
   const current=currentParticipant();if(!current||current.id!==id)return;
   NET.processed.add(requestId);if(NET.processed.size>300)NET.processed=new Set(Array.from(NET.processed).slice(-150));
-  if(!drawDeck.length)rebuildDeck();const group=drawDeck.pop();
+  if(!drawDeck.length&&!rebuildDeck()){toast('无法根据剩余节目重建分组方案，请重新抽签');return}const group=drawDeck.pop();
   if(!Number.isInteger(group)||group<0||group>=state.groups.length)return;
   const no=drawnCount()+1;current.group=group;current.drawOrder=no;current.skipped=false;
   state.records.push({playerId:id,name:current.name,group,no});advanceTurn();state.revision++;
@@ -767,7 +850,7 @@ function requestDraw(){
   drawPending=true;const requestId=uid();renderStage();
   if(isHost())hostDraw(NET.myId,requestId);else{
     send({type:'draw',id:NET.myId,requestId});
-    drawTimeout=setTimeout(()=>{drawPending=false;renderStage();toast('暂未收到房主响应，请确认房主在线后重试')},10000);
+    drawTimeout=setTimeout(()=>{drawPending=false;renderStage();toast('暂未收到主办响应，请确认主办在线后重试')},10000);
   }
 }
 function showReveal(data){
@@ -784,8 +867,11 @@ function showReveal(data){
 function hideReveal(){clearTimeout(revealTimer);clearTimeout(revealCloseTimer);$('revealOverlay').hidden=true;$('revealCard').classList.remove('revealed')}
 function startDraw(){
   if(!isHost()||state.status!=='waiting')return;
-  if(state.participants.length<2||state.participants.length<state.groups.length){toast('参与人数不能少于小组数量');return}
-  state.status='active';state.turn=0;state.records=[];state.participants.forEach(p=>{p.group=null;p.skipped=false;p.drawOrder=0});drawDeck=buildDeck();state.revision++;saveHost();publishState();render();
+  if(state.participants.length<2||state.participants.length<state.groups.length){toast('节目数量不能少于小组数量');return}
+  state.participants.forEach(p=>{p.group=null;p.skipped=false;p.drawOrder=0});
+  const deck=buildDeck();
+  if(!deck){toast('暂未找到无冲突方案，请增加小组、调整名单，或在设置中改为「尽量回避」');return}
+  state.status='active';state.turn=0;state.records=[];drawDeck=deck;state.revision++;saveHost();publishState();render();
 }
 function shuffleOrder(){
   if(!isHost()||state.status!=='waiting')return;
@@ -797,17 +883,19 @@ function resetRound(){
 }
 function skipTurn(){
   const p=currentParticipant();if(!isHost()||!p)return;
-  p.skipped=true;advanceTurn();state.revision++;saveHost();publishState();render();toast('已跳过 '+p.name+' 的回合');
+  p.skipped=true;if(drawDeck.length)drawDeck.pop();advanceTurn();state.revision++;saveHost();publishState();render();toast('已跳过 '+p.name+' 的回合');
 }
 function openConfirm(title,text,action){
   $('confirmTitle').textContent=title;$('confirmText').textContent=text;confirmAction=action;$('confirmDialog').showModal();
 }
 function refreshResume(){
   const save=getHostSave();$('resumeCard').hidden=!save;
-  if(save){$('resumeCode').textContent=save.room;$('resumeInfo').textContent=save.state.participants.length+' 位成员 · '+statusName(save.state.status)+' · 已抽 '+save.state.participants.filter(p=>p.group!==null).length+' 人'}
+  if(save){$('resumeCode').textContent=save.room;$('resumeInfo').textContent=save.state.participants.length+' 个节目 · '+statusName(save.state.status)+' · 已抽 '+save.state.participants.filter(p=>p.group!==null).length+' 个'}
 }
 function openSettings(){
-  if(!state||!isHost())return;$('settingsTitle').value=state.title;$('settingsCount').value=state.groups.length;$('settingsNames').value=state.groups.map(g=>g.name).join('，');$('settingsStatus').textContent='';$('settingsDialog').showModal();
+  if(!state||!isHost())return;
+  $('settingsTitle').value=state.title;$('settingsCount').value=state.groups.length;$('settingsNames').value=state.groups.map(g=>g.name).join('，');
+  $('settingsConflictMode').value=state.conflictMode;$('settingsStatus').textContent='';$('settingsDialog').showModal();
 }
 function saveSettings(event){
   event.preventDefault();if(!isHost()||state.status!=='waiting')return;
@@ -815,38 +903,41 @@ function saveSettings(event){
   if(!title){$('settingsStatus').textContent='请输入活动名称';return}
   let groups=groupDefaults(count);
   if(raw){const names=raw.split(/[,，、\n]/).map(s=>s.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,12)).filter(Boolean);if(names.length!==count){$('settingsStatus').textContent='请填写 '+count+' 个小组名称，用逗号分隔';return}groups=names.map(name=>({name}))}
-  if(state.participants.length<count){$('settingsStatus').textContent='当前只有 '+state.participants.length+' 人，无法分为 '+count+' 组';return}
-  state.title=title;state.groups=groups;state.revision++;saveHost();publishState();render();$('settingsDialog').close();toast('房间设置已保存');
+  if(state.participants.length<count){$('settingsStatus').textContent='当前只有 '+state.participants.length+' 个节目，无法分为 '+count+' 组';return}
+  state.title=title;state.groups=groups;state.conflictMode=$('settingsConflictMode').value==='soft'?'soft':'strict';
+  state.revision++;saveHost();publishState();render();$('settingsDialog').close();toast('房间设置已保存');
 }
 
 $('createForm').addEventListener('submit',e=>{
-  e.preventDefault();const name=cleanName($('hostName').value);if(!name){setLandingStatus('请输入你的昵称');return}createRoom(name,Number($('groupCount').value));
+  e.preventDefault();const name=cleanName($('hostName').value);if(!name){setLandingStatus('请输入主办昵称');return}createRoom(name,Number($('groupCount').value));
 });
 $('joinForm').addEventListener('submit',e=>{
-  e.preventDefault();const name=cleanName($('joinName').value),code=cleanCode($('joinCode').value);
-  if(!name){setLandingStatus('请输入你的昵称');return}if(!CODE_RE.test(code)){setLandingStatus('请输入正确的 5 位房间码');return}joinRoom(code,name);
+  e.preventDefault();const name=cleanName($('joinName').value),code=cleanCode($('joinCode').value),members=cleanMembers($('joinMembers').value);
+  if(!name){setLandingStatus('请输入节目名称');return}
+  if(!members.length){setLandingStatus('请填写参演成员，用顿号或逗号分隔');return}
+  if(!CODE_RE.test(code)){setLandingStatus('请输入正确的 5 位房间码');return}joinRoom(code,name,members);
 });
 $('joinCode').addEventListener('input',e=>e.target.value=cleanCode(e.target.value));
 $('drawBtn').addEventListener('click',requestDraw);
 $('startBtn').addEventListener('click',startDraw);$('shuffleBtn').addEventListener('click',shuffleOrder);
 $('shareBtn').addEventListener('click',async()=>{
-  const data={title:'学园偶像甲子园 · 分组抽签',text:'加入我们的分组抽签房间 '+NET.room,url:inviteLink()};
+  const data={title:'学园偶像甲子园 · 分组抽签',text:'加入我们的节目分组抽签房间 '+NET.room,url:inviteLink()};
   if(navigator.share){try{await navigator.share(data);return}catch(e){if(e.name==='AbortError')return}}
-  copyWithToast(inviteLink(),'邀请链接已复制，发送给参与伙伴吧');
+  copyWithToast(inviteLink(),'邀请链接已复制，发送给各节目代表吧');
 });
 $('copyCodeBtn').addEventListener('click',()=>copyWithToast(NET.room,'房间码已复制'));
 $('copyResultBtn').addEventListener('click',()=>copyWithToast(resultText(),'分组结果已复制'));
 $('settingsBtn').addEventListener('click',openSettings);$('settingsForm').addEventListener('submit',saveSettings);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
-$('resetBtn').addEventListener('click',()=>openConfirm('重新抽签？','本轮所有分组结果将被清空，成员名单会保留。',resetRound));
-$('againBtn').addEventListener('click',()=>openConfirm('开始新一轮？','当前分组结果将清空，并返回成员集结阶段。你可以重新排序或调整小组。',resetRound));
+$('resetBtn').addEventListener('click',()=>openConfirm('重新抽签？','本轮所有分组结果将被清空，节目与参演名单会保留。',resetRound));
+$('againBtn').addEventListener('click',()=>openConfirm('开始新一轮？','当前分组结果将清空，并返回节目集结阶段。你可以重新排序或调整小组。',resetRound));
 $('skipBtn').addEventListener('click',()=>{const p=currentParticipant();if(p)openConfirm('跳过当前回合？',p.name+' 将被标记为未参与本轮，且不能再次抽签。',skipTurn)});
 $('confirmCancel').addEventListener('click',()=>$('confirmDialog').close());
 $('confirmOk').addEventListener('click',()=>{$('confirmDialog').close();const fn=confirmAction;confirmAction=null;if(fn)fn()});
 $('revealClose').addEventListener('click',hideReveal);
 $('revealOverlay').addEventListener('click',e=>{if(e.target===$('revealOverlay'))hideReveal()});
-$('leaveRoomBtn').addEventListener('click',()=>openConfirm(isHost()?'关闭整个房间？':'退出房间？',isHost()?'所有成员都会被退出，当前房间与抽签结果将无法恢复。':'你的昵称与抽签记录将按房间状态保留或移除。',leaveRoom));
-$('rosterList').addEventListener('click',e=>{const btn=e.target.closest('[data-remove]');if(!btn||!isHost()||state.status!=='waiting')return;const p=state.participants.find(x=>x.id===btn.dataset.remove);if(!p)return;openConfirm('移出成员？','将 '+p.name+' 从参与名单中移除。',()=>{state.participants=state.participants.filter(x=>x.id!==p.id);state.revision++;saveHost();publishState();render()})});
+$('leaveRoomBtn').addEventListener('click',()=>openConfirm(isHost()?'关闭整个房间？':'退出房间？',isHost()?'所有节目代表都会被退出，当前房间与抽签结果将无法恢复。':'本节目名称与抽签记录将按房间状态保留或移除。',leaveRoom));
+$('rosterList').addEventListener('click',e=>{const btn=e.target.closest('[data-remove]');if(!btn||!isHost()||state.status!=='waiting')return;const p=state.participants.find(x=>x.id===btn.dataset.remove);if(!p)return;openConfirm('移出节目？','将 '+p.name+' 从节目名单中移除。',()=>{state.participants=state.participants.filter(x=>x.id!==p.id);state.revision++;saveHost();publishState();render()})});
 $('resumeBtn').addEventListener('click',()=>{const save=getHostSave();if(save)restoreHost(save)});
 $('discardResumeBtn').addEventListener('click',()=>{safeRemove(HOST_SAVE_KEY);$('resumeCard').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('revealOverlay').hidden)hideReveal()});
@@ -855,9 +946,9 @@ window.addEventListener('beforeunload',()=>{if(isHost()&&NET.connected)publishSt
 (function init(){
   const name=safeGet(NAME_KEY)||'';$('hostName').value=name;$('joinName').value=name;
   const query=new URLSearchParams(location.search),code=cleanCode(query.get('room')),save=getHostSave();
-  if(code)$('joinCode').value=code;
+  if(code){$('joinCode').value=code;const identity=playerIdentity(code);if(identity.name)$('joinName').value=identity.name;if(identity.members)$('joinMembers').value=identity.members.join('、')}
   if(save&&code===save.room){restoreHost(save);return}
-  refreshResume();if(code){setLandingStatus('已填入邀请房间码，输入昵称后即可加入。',true);setTimeout(()=>$('joinName').focus(),100)}
+  refreshResume();if(code){setLandingStatus('已填入邀请房间码，填写节目与参演成员后即可加入。',true);setTimeout(()=>$('joinName').focus(),100)}
 })();
 </script>
 </body>
