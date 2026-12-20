@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#17213f">
+<meta name="description" content="学园偶像甲子园同人活动现场礼物抽奖工具，支持票根号或昵称、不重复中奖与本机记录。">
+<title>现场礼物抽奖 · 学园偶像甲子园</title>
+<style>
+:root{
+  --navy:#17213f;--navy-2:#222e52;--ink:#1c2542;--muted:#77809a;
+  --paper:#f5f6fa;--card:#fff;--line:#e5e8f0;--coral:#f15b78;
+  --coral-dark:#db4263;--yellow:#f6c453;--teal:#40b8ad;--blue:#5d82e6;
+  --shadow:0 16px 45px rgba(30,40,75,.09);--radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{min-height:100%;background:var(--paper)}
+body{min-height:100vh;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 8% 5%,rgba(241,91,120,.07),transparent 28rem),radial-gradient(circle at 95% 35%,rgba(93,130,230,.07),transparent 30rem),var(--paper)}
+button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}
+button,input,textarea{outline:none}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid rgba(93,130,230,.28);outline-offset:2px}
+[hidden]{display:none!important}.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.site-header{height:80px;max-width:1200px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-mark{width:42px;height:42px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(23,33,63,.18)}
+.brand-copy{line-height:1.05}.brand-copy strong{display:block;font:800 14px Arial,sans-serif;letter-spacing:1.4px}.brand-copy span{display:block;margin-top:7px;color:var(--muted);font-size:10px;letter-spacing:2px}
+.header-actions{display:flex;align-items:center;gap:10px}.save-badge{display:inline-flex;align-items:center;gap:7px;color:#398b77;background:#eaf7f2;border:1px solid #d3ede4;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;white-space:nowrap}.save-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.save-badge.failed{color:#9b6b32;background:#fff6e8;border-color:#f1dfbf}
+.ghost-btn,.primary-btn,.secondary-btn,.danger-btn{border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:750;transition:transform .18s,box-shadow .18s,background .18s}
+.ghost-btn{padding:9px 14px;border:1px solid var(--line);background:#fff;color:#5f6880;font-size:13px;text-decoration:none}.ghost-btn:hover{border-color:#cbd1df;color:var(--ink);transform:translateY(-1px)}
+.primary-btn{border:0;padding:13px 20px;background:var(--coral);color:#fff;box-shadow:0 8px 18px rgba(241,91,120,.2);font-size:14px}.primary-btn:hover:not(:disabled){background:var(--coral-dark);transform:translateY(-2px);box-shadow:0 11px 24px rgba(241,91,120,.27)}
+.secondary-btn{border:0;padding:10px 14px;background:#eef1f7;color:#505b74;font-size:12px}.secondary-btn:hover:not(:disabled){background:#e4e8f1}.danger-btn{border:0;padding:10px 14px;background:#fff0f2;color:#d64764;font-size:12px}.primary-btn:disabled,.secondary-btn:disabled,.danger-btn:disabled{opacity:.45;box-shadow:none}
+main{max-width:1200px;margin:0 auto;padding:0 28px 45px}.hero{border-radius:28px;background:var(--navy);color:#fff;padding:38px 42px;display:grid;grid-template-columns:1.25fr .75fr;gap:35px;align-items:center;position:relative;overflow:hidden;box-shadow:0 20px 48px rgba(23,33,63,.15)}
+.hero:after{content:"";position:absolute;right:-95px;top:-185px;width:390px;height:390px;border:65px solid rgba(255,255,255,.025);border-radius:50%;pointer-events:none}.hero-copy{position:relative;z-index:1}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#b9c4df;font-size:10px;font-weight:800;letter-spacing:2px}.eyebrow:before{content:"";width:24px;height:2px;background:var(--yellow)}
+.hero h1{font-size:clamp(30px,3.5vw,46px);line-height:1.25;letter-spacing:-1px;margin:16px 0 13px}.hero h1 em{font-style:normal;color:var(--yellow)}.hero p{color:#bdc6dd;font-size:13px;line-height:1.85;max-width:570px}.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);position:relative;z-index:1;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:21px 12px;text-align:center}.stat+ .stat{border-left:1px solid rgba(255,255,255,.1)}.stat strong{display:block;font:900 29px Arial,sans-serif;color:var(--yellow)}.stat span{display:block;margin-top:7px;color:#b8c2da;font-size:10px}
+.workspace{display:grid;grid-template-columns:minmax(330px,.82fr) minmax(0,1.18fr);gap:22px;margin-top:22px;align-items:stretch}.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.setup-card{padding:26px 28px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-title{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:850}.panel-title .icon{color:var(--coral)}
+.step-head{display:flex;align-items:center;gap:11px}.step-number{font:900 12px Arial,sans-serif;color:var(--blue);background:#eef2fd;border-radius:10px;width:34px;height:34px;display:grid;place-items:center}.step-head h2{font-size:17px}.step-head p{font-size:11px;color:var(--muted);margin-top:4px}.section-divider{height:1px;background:var(--line);margin:23px 0}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#f1f3f7;border-radius:12px;padding:5px;margin-top:18px}.mode-tab{border:0;background:transparent;color:#7b8498;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:7px}.mode-tab .icon{width:16px;height:16px}.mode-tab.active{background:#fff;color:var(--coral);box-shadow:0 3px 10px rgba(30,40,75,.08)}.mode-tab:disabled{opacity:.55}
+.field{margin-top:16px}.field label{display:block;font-size:12px;font-weight:750;color:#555f78;margin-bottom:8px}.field input,.field textarea{width:100%;border:1.5px solid #e0e4ed;background:#fafbfc;border-radius:12px;padding:12px 14px;color:var(--ink);transition:.2s}.field input:focus,.field textarea:focus{border-color:#96a9e5;background:#fff}.field textarea{resize:vertical;min-height:170px;line-height:1.7}.field input::placeholder,.field textarea::placeholder{color:#acb3c3}.field-row{display:grid;grid-template-columns:1fr 105px;gap:12px}.field-help{font-size:10px;color:var(--muted);line-height:1.7;margin-top:7px}.list-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:8px}.list-meta .field-help{flex:1}.text-btn{border:0;background:transparent;color:#8b94a8;font-size:11px;padding:1px 0;white-space:nowrap}.text-btn:hover{color:var(--coral)}.text-btn:disabled{opacity:.4}
+.draw-submit{width:100%;margin-top:20px;padding:14px}.form-status{min-height:20px;margin-top:11px;color:#d34b65;font-size:12px;line-height:1.6;text-align:center}.form-status.success{color:#378976}.privacy-note{display:flex;align-items:flex-start;gap:7px;color:#929aaf;font-size:10px;line-height:1.65;margin-top:10px}.privacy-note .icon{width:14px;height:14px;margin-top:1px}
+.draw-stage{padding:26px 30px;position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:590px;background:radial-gradient(circle at 50% 42%,rgba(246,196,83,.11),transparent 15rem),#fff}.draw-stage:before{content:"";position:absolute;width:320px;height:320px;border:1px dashed #e4e7ef;border-radius:50%;left:50%;top:47%;transform:translate(-50%,-50%);pointer-events:none}.stage-status{font-size:10px;font-weight:850;letter-spacing:1px;color:#7b859c;background:#f1f3f7;border-radius:999px;padding:6px 10px}.stage-status.live{color:#d54865;background:#fff0f3}.stage-status.done{color:#348976;background:#eaf7f2}
+.stage-focus{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1;padding:25px 0 12px}.stage-kicker{font:800 10px Arial,sans-serif;letter-spacing:2.4px;color:var(--coral);min-height:15px}.gift-visual{width:128px;height:128px;border-radius:38px;background:#fff7e6;color:#d99b25;display:grid;place-items:center;margin:23px auto 20px;transform:rotate(-4deg);box-shadow:0 14px 30px rgba(214,158,43,.12);position:relative}.gift-visual:before{content:"";position:absolute;inset:-10px;border:1px dashed #eed9ac;border-radius:44px}.gift-visual .icon{width:72px;height:72px;stroke-width:1.35}.stage-title{font-size:clamp(24px,3vw,34px);line-height:1.3;max-width:100%;word-break:break-word}.stage-subtitle{color:var(--muted);font-size:12px;line-height:1.7;margin-top:10px;max-width:390px}.stage-gift{display:inline-flex;margin-top:16px;background:#fff1f3;color:var(--coral);font-size:12px;font-weight:800;padding:7px 14px;border-radius:999px}.winner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:20px}.winner-card{border:1px solid #f0d9a7;background:#fffaf0;border-radius:14px;padding:13px 10px;animation:winnerIn .45s cubic-bezier(.2,.8,.2,1) both}.winner-card:nth-child(2){animation-delay:.08s}.winner-card:nth-child(3){animation-delay:.16s}.winner-card:nth-child(4){animation-delay:.24s}.winner-card:nth-child(n+5){animation-delay:.3s}.winner-card strong{display:block;font-size:18px;word-break:break-word}.winner-card span{display:block;color:#9a7a37;font-size:10px;margin-top:5px}.winner-grid.single{grid-template-columns:minmax(0,280px);justify-content:center}.winner-grid.single .winner-card{padding:18px}.winner-grid.single .winner-card strong{font-size:29px;color:var(--coral)}
+.draw-stage.drawing .gift-visual{animation:giftShake .35s ease-in-out infinite alternate}.draw-stage.drawing .stage-title{animation:rollPulse .16s ease-in-out infinite alternate}.draw-stage.revealed .gift-visual{width:94px;height:94px;border-radius:29px;margin:16px auto}.draw-stage.revealed .gift-visual .icon{width:54px;height:54px}.stage-foot{position:relative;z-index:1;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#929aac;font-size:10px}.stage-foot span{display:flex;align-items:center;gap:6px}.stage-foot .icon{width:14px;height:14px;color:var(--teal)}
+.history-section{margin-top:22px;padding:25px 28px}.history-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.history-list{list-style:none;margin-top:19px}.history-item{display:grid;grid-template-columns:45px minmax(130px,1fr) minmax(120px,1fr) 150px;align-items:center;gap:12px;padding:13px 10px;border-top:1px solid #edf0f4;font-size:12px}.history-item:first-child{border-top:0}.history-num{font:800 11px Arial,sans-serif;color:#9099ac}.history-entry{font-weight:850;word-break:break-word}.history-gift{color:#626c82;word-break:break-word}.history-time{color:#969eaf;font-size:10px;text-align:right}.empty-history{text-align:center;padding:37px 15px;color:#979fb0;font-size:12px}.empty-history .icon{display:block;width:30px;height:30px;margin:0 auto 10px;color:#c2c8d4}.site-footer{text-align:center;color:#a0a7b7;font-size:10px;line-height:1.8;padding:0 20px 28px;letter-spacing:.3px}
+.dialog{border:0;border-radius:22px;padding:0;width:min(420px,calc(100vw - 32px));color:var(--ink);box-shadow:0 28px 80px rgba(19,28,55,.3)}.dialog::backdrop{background:rgba(16,24,47,.62);backdrop-filter:blur(5px)}.dialog-body{padding:27px}.dialog h2{font-size:20px}.dialog p{font-size:12px;color:var(--muted);line-height:1.75;margin-top:10px}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}.toast-stack{position:fixed;z-index:200;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(420px,calc(100vw - 30px))}.toast{background:#202b49;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(15,22,43,.25);border-radius:12px;padding:11px 17px;font-size:12px;line-height:1.6;animation:toastIn .25s ease-out;text-align:center}
+@keyframes giftShake{from{transform:rotate(-7deg) scale(.98)}to{transform:rotate(7deg) scale(1.04)}}@keyframes rollPulse{to{opacity:.45;transform:translateY(-2px)}}@keyframes winnerIn{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:25px}.workspace{grid-template-columns:1fr}.draw-stage{min-height:540px}.hero-stats{max-width:480px}}
+@media(max-width:600px){.site-header{height:70px;padding:0 16px}.brand-mark{width:38px;height:38px;border-radius:12px}.brand-copy strong{font-size:10px;letter-spacing:1px}.brand-copy span{font-size:8px;letter-spacing:1px}.save-badge{display:none}.ghost-btn{padding:8px 10px;font-size:11px}main{padding:0 14px 34px}.hero{padding:30px 23px;border-radius:22px}.hero h1{font-size:32px}.hero-stats{padding:17px 6px}.stat strong{font-size:25px}.workspace{margin-top:14px;gap:14px}.setup-card,.draw-stage,.history-section{padding:22px 19px}.field-row{grid-template-columns:1fr 90px}.draw-stage{min-height:520px}.gift-visual{width:110px;height:110px}.winner-grid{grid-template-columns:1fr 1fr}.history-head{align-items:flex-start;flex-direction:column}.history-actions{justify-content:flex-start}.history-item{grid-template-columns:34px 1fr 1fr;gap:8px}.history-time{grid-column:2/4;text-align:left}.stage-foot{gap:10px}.field textarea{min-height:155px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.8 6.2 6.7.6-5.1 4.5 1.5 6.6-5.9-3.5-5.9 3.5 1.5-6.6-5.1-4.5 6.7-.6L12 2Z"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 7v15M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 0 0 6v4h20v-4a3 3 0 0 0 0-6V5H2v4Z"/><path d="M13 5v2m0 3v4m0 3v2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 22a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 16H6L5 6m5 4v8m4-8v8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m15 18 6-6-6-6M3 12h18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></symbol>
+</svg>
+<header class="site-header">
+  <div class="brand"><div class="brand-mark"><svg class="icon"><use href="#i-gift"/></svg></div><div class="brand-copy"><strong>SCHOOL IDOL KOSHIEN</strong><span>FAN EVENT · GIFT RAFFLE</span></div></div>
+  <div class="header-actions"><span class="save-badge" id="saveBadge">本机自动保存</span><a class="ghost-btn" href="index.html">返回分组抽签<svg class="icon" style="width:16px;height:16px"><use href="#i-arrow"/></svg></a></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy"><span class="eyebrow">LIVE GIFT RAFFLE</span><h1>把心意，送到<br><em>幸运观众手中。</em></h1><p>导入现场游客的票根号或昵称，设置本次礼物与份数，即可随机抽取。中奖者自动退出后续抽奖池，同一位游客不会重复中奖。</p></div>
+    <div class="hero-stats" aria-label="抽奖统计"><div class="stat"><strong id="totalCount">0</strong><span>有效名单</span></div><div class="stat"><strong id="remainingCount">0</strong><span>仍可参与</span></div><div class="stat"><strong id="winnerCount">0</strong><span>已中奖</span></div></div>
+  </section>
+  <div class="workspace">
+    <section class="panel setup-card">
+      <div class="step-head"><span class="step-number">01</span><div><h2>准备抽奖名单</h2><p>选择现场核对中奖者的方式</p></div></div>
+      <div class="mode-tabs" role="group" aria-label="名单类型"><button class="mode-tab active" type="button" data-mode="ticket" aria-pressed="true"><svg class="icon"><use href="#i-ticket"/></svg>按票根号</button><button class="mode-tab" type="button" data-mode="nickname" aria-pressed="false"><svg class="icon"><use href="#i-user"/></svg>按昵称</button></div>
+      <div class="field"><label for="entriesInput" id="entriesLabel">游客票根号</label><textarea id="entriesInput" rows="8" maxlength="50000" placeholder="A001&#10;A002&#10;A003"></textarea><div class="list-meta"><p class="field-help">每行一个，也支持逗号、顿号分隔；重复项只保留一次。</p><button class="text-btn" id="clearAllBtn" type="button">重置全部</button></div></div>
+      <div class="section-divider"></div>
+      <div class="step-head"><span class="step-number">02</span><div><h2>设置本次礼物</h2><p>一次可抽取一位或多位观众</p></div></div>
+      <div class="field-row"><div class="field"><label for="giftInput">礼物名称</label><input id="giftInput" maxlength="40" placeholder="例如：纪念徽章" autocomplete="off"></div><div class="field"><label for="quantityInput">份数</label><input id="quantityInput" type="number" min="1" max="50" step="1" value="1" inputmode="numeric"></div></div>
+      <button class="primary-btn draw-submit" id="drawBtn" type="button"><span id="drawBtnText">开始抽奖</span><svg class="icon"><use href="#i-star"/></svg></button>
+      <div class="form-status" id="drawStatus" role="status"></div>
+      <div class="privacy-note"><svg class="icon"><use href="#i-shield"/></svg><span>名单与记录仅保存在当前浏览器，不会上传。投屏前请确认是否展示完整名单。</span></div>
+    </section>
+    <section class="panel draw-stage" id="stagePanel">
+      <div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-gift"/></svg>现场抽奖舞台</div><span class="stage-status" id="stageStatus">READY</span></div>
+      <div class="stage-focus"><div class="stage-kicker" id="stageKicker">READY FOR LUCK</div><div class="gift-visual"><svg class="icon"><use href="#i-gift"/></svg></div><h2 class="stage-title" id="stageTitle">准备抽取幸运观众</h2><p class="stage-subtitle" id="stageSubtitle">填写名单与礼物后，点击「开始抽奖」</p><span class="stage-gift" id="stageGift" hidden></span><div class="winner-grid" id="winnerGrid" aria-live="polite"></div></div>
+      <div class="stage-foot"><span><svg class="icon"><use href="#i-check"/></svg>随机不重复</span><span><svg class="icon"><use href="#i-check"/></svg>自动保存记录</span><span><svg class="icon"><use href="#i-check"/></svg>适合现场投屏</span></div>
+    </section>
+  </div>
+  <section class="panel history-section">
+    <div class="panel-head history-head"><div class="panel-title"><svg class="icon"><use href="#i-history"/></svg>中奖记录</div><div class="history-actions"><button class="secondary-btn" id="copyRecordsBtn" type="button" disabled><svg class="icon"><use href="#i-copy"/></svg>复制中奖记录</button><button class="danger-btn" id="clearRecordsBtn" type="button" disabled><svg class="icon"><use href="#i-trash"/></svg>清空记录</button></div></div>
+    <ol class="history-list" id="historyList"></ol>
+  </section>
+</main>
+<footer class="site-footer">非官方同人活动工具 · 刷新页面会保留名单和记录，清除浏览器数据会删除本机记录<br>LOVE LIVE! SERIES FAN EVENT / SCHOOL IDOL KOSHIEN</footer>
+<dialog class="dialog" id="confirmDialog"><div class="dialog-body"><h2 id="confirmTitle">确认操作</h2><p id="confirmText"></p><div class="dialog-actions"><button class="secondary-btn" id="confirmCancel" type="button">取消</button><button class="primary-btn" id="confirmOk" type="button">确认</button></div></div></dialog>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const STORAGE_KEY='koshien-gift-raffle-v1';
+let mode='ticket',records=[],drawing=false,confirmAction=null,rollTimer=null,drawTimer=null;
+function safeGet(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function safeSet(key,value){try{localStorage.setItem(key,value);return true}catch(e){return false}}
+function esc(value){return String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+function cleanEntry(value){return String(value||'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,40)}
+function entryKey(value){return cleanEntry(value).toLowerCase()}
+function parseEntries(){
+  const seen=new Set();
+  return $('entriesInput').value.split(/[\n,，、;；]+/).map(cleanEntry).filter(value=>{const key=value.toLowerCase();return value&&!seen.has(key)&&seen.add(key)}).slice(0,2000);
+}
+function randomInt(max){
+  if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1),limit=Math.floor(0x100000000/max)*max;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%max}
+  return Math.floor(Math.random()*max);
+}
+function uid(){const a=new Uint32Array(2);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else{a[0]=Math.random()*0x100000000;a[1]=Date.now()}return Array.from(a,n=>n.toString(16)).join('')}
+function formatTime(value){const date=new Date(Number(value));return Number.isNaN(date.getTime())?'时间未知':date.toLocaleString('zh-CN',{hour12:false})}
+function labelFor(value){return value==='nickname'?'昵称':'票根号'}
+function save(){const ok=safeSet(STORAGE_KEY,JSON.stringify({version:1,mode,raw:$('entriesInput').value.slice(0,50000),records}));$('saveBadge').textContent=ok?'本机自动保存':'本机保存不可用';$('saveBadge').classList.toggle('failed',!ok)}
+function load(){
+  try{
+    const data=JSON.parse(safeGet(STORAGE_KEY));if(!data||data.version!==1)return;
+    mode=data.mode==='nickname'?'nickname':'ticket';$('entriesInput').value=String(data.raw||'').slice(0,50000);
+    if(Array.isArray(data.records))records=data.records.slice(0,2000).map(r=>({id:String(r.id||uid()).slice(0,40),roundId:String(r.roundId||r.id||uid()).slice(0,40),entry:cleanEntry(r.entry),gift:cleanEntry(r.gift),mode:r.mode==='nickname'?'nickname':'ticket',drawnAt:Number(r.drawnAt)||Date.now()})).filter(r=>r.entry&&r.gift);
+  }catch(e){records=[]}
+}
+function toast(text){const el=document.createElement('div');el.className='toast';el.textContent=text;$('toastStack').appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),250)},2800)}
+async function copyText(text){if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return}const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(!ok)throw new Error('copy')}
+function applyMode(){
+  document.querySelectorAll('[data-mode]').forEach(button=>{const active=button.dataset.mode===mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});
+  $('entriesLabel').textContent=mode==='nickname'?'游客昵称':'游客票根号';$('entriesInput').placeholder=mode==='nickname'?'小樱\n千歌\n梨子':'A001\nA002\nA003';
+}
+function renderStats(){const entries=parseEntries(),won=new Set(records.map(r=>entryKey(r.entry)));$('totalCount').textContent=entries.length;$('winnerCount').textContent=records.length;$('remainingCount').textContent=entries.filter(entry=>!won.has(entryKey(entry))).length}
+function renderHistory(){
+  $('copyRecordsBtn').disabled=!records.length;$('clearRecordsBtn').disabled=drawing||!records.length;$('clearAllBtn').disabled=drawing;
+  $('historyList').innerHTML=records.length?records.map((r,i)=>({r,i})).reverse().map(({r,i})=>'<li class="history-item"><span class="history-num">#'+String(i+1).padStart(3,'0')+'</span><span class="history-entry">'+esc(r.entry)+'</span><span class="history-gift">'+esc(r.gift)+'</span><span class="history-time">'+esc(formatTime(r.drawnAt))+'</span></li>').join(''):'<li class="empty-history"><svg class="icon"><use href="#i-gift"/></svg>还没有中奖记录，第一份幸运等待揭晓</li>';
+}
+function resetStage(){
+  const stage=$('stagePanel');stage.classList.remove('drawing','revealed');$('stageStatus').className='stage-status';$('stageStatus').textContent='READY';$('stageKicker').textContent='READY FOR LUCK';$('stageTitle').textContent='准备抽取幸运观众';$('stageSubtitle').textContent='填写名单与礼物后，点击「开始抽奖」';$('stageGift').hidden=true;$('winnerGrid').innerHTML='';$('drawStatus').textContent='';$('drawStatus').classList.remove('success');$('drawBtnText').textContent='开始抽奖';
+}
+function setStatus(text,success=false){$('drawStatus').textContent=text;$('drawStatus').classList.toggle('success',success)}
+function setDrawing(value){drawing=value;$('drawBtn').disabled=value;document.querySelectorAll('[data-mode]').forEach(button=>button.disabled=value);$('clearRecordsBtn').disabled=value||!records.length;$('clearAllBtn').disabled=value}
+function pickWinners(eligible,count){const pool=eligible.slice();for(let i=pool.length-1;i>0;i--){const j=randomInt(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,count)}
+function startDraw(){
+  if(drawing)return;const entries=parseEntries(),gift=cleanEntry($('giftInput').value),quantity=Number($('quantityInput').value);
+  if(!entries.length){setStatus('请先填写游客'+labelFor(mode)+'名单');return}
+  if(!gift){setStatus('请填写本次要送出的礼物名称');$('giftInput').focus();return}
+  if(!Number.isInteger(quantity)||quantity<1||quantity>50){setStatus('礼物份数需为 1 到 50 的整数');return}
+  const won=new Set(records.map(r=>entryKey(r.entry))),eligible=entries.filter(entry=>!won.has(entryKey(entry)));
+  if(!eligible.length){setStatus('名单中的游客都已中奖，可清空记录后开始新一轮');return}
+  if(quantity>eligible.length){setStatus('当前仅剩 '+eligible.length+' 位可参与，请减少份数或补充名单');return}
+  const winners=pickWinners(eligible,quantity),roundId=uid(),drawnAt=Date.now();
+  winners.forEach(entry=>records.push({id:uid(),roundId,entry,gift,mode,drawnAt}));save();renderStats();setDrawing(true);renderHistory();
+  const stage=$('stagePanel');stage.classList.remove('revealed');stage.classList.add('drawing');$('stageStatus').className='stage-status live';$('stageStatus').textContent='DRAWING';$('stageKicker').textContent='LUCK IS ON THE WAY';$('stageSubtitle').textContent='正在从 '+eligible.length+' 位可参与游客中随机抽取';$('stageGift').textContent=gift+' · '+quantity+' 份';$('stageGift').hidden=false;$('winnerGrid').innerHTML='';$('drawBtnText').textContent='正在抽取';setStatus('');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;let tick=0;
+  rollTimer=setInterval(()=>{$('stageTitle').textContent=eligible[randomInt(eligible.length)];if(++tick>200)$('stageTitle').textContent='幸运即将揭晓'},85);
+  drawTimer=setTimeout(()=>finishDraw(winners,gift),reduced?60:1500);
+}
+function finishDraw(winners,gift){
+  clearInterval(rollTimer);clearTimeout(drawTimer);rollTimer=null;drawTimer=null;setDrawing(false);renderHistory();
+  const stage=$('stagePanel');stage.classList.remove('drawing');stage.classList.add('revealed');$('stageStatus').className='stage-status done';$('stageStatus').textContent='WINNER';$('stageKicker').textContent='CONGRATULATIONS';$('stageTitle').textContent=winners.length===1?'幸运观众诞生':'中奖名单揭晓';$('stageSubtitle').textContent='请核对'+labelFor(mode)+'，领取「'+gift+'」';
+  $('winnerGrid').className='winner-grid'+(winners.length===1?' single':'');$('winnerGrid').innerHTML=winners.map(entry=>'<div class="winner-card"><strong>'+esc(entry)+'</strong><span>'+esc(gift)+'</span></div>').join('');$('drawBtnText').textContent='继续抽下一份';setStatus('本轮 '+winners.length+' 位中奖者已记录，并退出后续抽奖池',true);
+}
+function recordsText(){
+  const rounds=[];records.forEach(r=>{let round=rounds.find(item=>item.id===r.roundId);if(!round){round={id:r.roundId,gift:r.gift,items:[]};rounds.push(round)}round.items.push(r)});
+  const lines=['现场礼物抽奖记录','导出时间：'+formatTime(Date.now()),''];rounds.forEach((round,i)=>{lines.push('第 '+(i+1)+' 轮 · '+round.gift);round.items.forEach((r,j)=>lines.push((j+1)+'. '+labelFor(r.mode)+'：'+r.entry+'｜时间：'+formatTime(r.drawnAt)));lines.push('')});lines.push('—— 学园偶像甲子园 · 现场礼物抽奖');return lines.join('\n');
+}
+function openConfirm(title,text,action){$('confirmTitle').textContent=title;$('confirmText').textContent=text;confirmAction=action;$('confirmDialog').showModal()}
+function clearRecords(){if(drawing)return;records=[];save();renderStats();renderHistory();resetStage();toast('中奖记录已清空，所有名单恢复为可参与')}
+function clearAll(){if(drawing)return;records=[];$('entriesInput').value='';$('giftInput').value='';$('quantityInput').value='1';save();renderStats();renderHistory();resetStage();toast('名单、礼物与中奖记录已重置')}
+$('entriesInput').addEventListener('input',()=>{save();renderStats()});$('giftInput').addEventListener('input',save);$('quantityInput').addEventListener('input',save);
+document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{if(drawing)return;mode=button.dataset.mode;applyMode();save();setStatus('')}));
+$('drawBtn').addEventListener('click',startDraw);
+$('copyRecordsBtn').addEventListener('click',async()=>{if(!records.length)return;try{await copyText(recordsText());toast('中奖记录已复制')}catch(e){toast('复制失败，请稍后在浏览器中重试')}});
+$('clearRecordsBtn').addEventListener('click',()=>{if(records.length)openConfirm('清空中奖记录？','所有中奖记录将被删除，名单中的游客会重新进入抽奖池。此操作无法撤销。',clearRecords)});
+$('clearAllBtn').addEventListener('click',()=>openConfirm('重置全部内容？','名单、礼物设置和所有中奖记录都会被清空。此操作无法撤销。',clearAll));
+$('confirmCancel').addEventListener('click',()=>$('confirmDialog').close());$('confirmOk').addEventListener('click',()=>{$('confirmDialog').close();const fn=confirmAction;confirmAction=null;if(fn)fn()});
+(function init(){load();applyMode();renderStats();renderHistory();resetStage()})();
+</script>
+</body>
+</html>
