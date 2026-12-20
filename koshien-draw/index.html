@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#17213f">
+<meta name="description" content="学园偶像甲子园同人活动多人同步抽签分组工具。创建房间、邀请伙伴，在各自设备上依次抽签。">
+<title>学园偶像甲子园 · 分组抽签</title>
+<style>
+:root{
+  --navy:#17213f; --navy-2:#222e52; --ink:#1c2542; --muted:#77809a;
+  --paper:#f5f6fa; --card:#fff; --line:#e5e8f0; --coral:#f15b78;
+  --coral-dark:#db4263; --yellow:#f6c453; --teal:#40b8ad; --blue:#5d82e6;
+  --shadow:0 16px 45px rgba(30,40,75,.09); --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{min-height:100%;background:var(--paper)}
+body{min-height:100vh;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:
+  radial-gradient(circle at 8% 5%,rgba(241,91,120,.07),transparent 28rem),
+  radial-gradient(circle at 95% 35%,rgba(93,130,230,.07),transparent 30rem),var(--paper)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+button,input,select,textarea{outline:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(93,130,230,.28);outline-offset:2px}
+[hidden]{display:none!important}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.site-header{height:82px;max-width:1240px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:43px;height:43px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;position:relative;box-shadow:0 8px 20px rgba(23,33,63,.18)}
+.brand-mark:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--coral);right:-2px;top:-2px;border:2px solid var(--paper)}
+.brand-mark .icon{width:25px;height:25px}
+.brand-copy{line-height:1.05}
+.brand-copy strong{display:block;font-family:Arial,Helvetica,sans-serif;font-size:14px;letter-spacing:1.4px}
+.brand-copy span{display:block;margin-top:7px;color:var(--muted);font-size:10px;letter-spacing:2px}
+.header-actions{display:flex;align-items:center;gap:10px}
+.net-badge{display:inline-flex;align-items:center;gap:7px;color:#398b77;background:#eaf7f2;border:1px solid #d3ede4;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.net-badge.offline{color:#9b6b32;background:#fff6e8;border-color:#f1dfbf}
+.net-dot{width:7px;height:7px;background:currentColor;border-radius:50%;box-shadow:0 0 0 4px rgba(64,184,173,.1)}
+.ghost-btn,.icon-btn{border:1px solid var(--line);background:#fff;color:#5f6880;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650;transition:.2s}
+.ghost-btn{padding:9px 14px;font-size:13px}
+.icon-btn{width:38px;height:38px}
+.ghost-btn:hover,.icon-btn:hover{border-color:#cbd1df;color:var(--ink);transform:translateY(-1px)}
+main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
+.landing-hero{min-height:370px;border-radius:30px;overflow:hidden;background:var(--navy);color:#fff;display:grid;grid-template-columns:1.15fr .85fr;position:relative;box-shadow:0 22px 55px rgba(23,33,63,.16)}
+.landing-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,#000,transparent 85%)}
+.hero-copy{padding:55px 20px 48px 58px;position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase}
+.eyebrow:before{content:"";width:24px;height:2px;background:var(--coral)}
+.hero-copy .eyebrow{color:#c9d1e8}
+.hero-copy h1{font-size:clamp(34px,4vw,54px);line-height:1.18;letter-spacing:-1.5px;margin:21px 0 18px;font-weight:900}
+.hero-copy h1 em{font-style:normal;color:var(--yellow)}
+.hero-copy>p{color:#bdc6dd;line-height:1.9;font-size:15px;max-width:500px}
+.hero-features{display:flex;gap:24px;margin-top:30px;flex-wrap:wrap}
+.hero-feature{display:flex;align-items:center;gap:8px;font-size:12px;color:#e4e8f2;font-weight:650}
+.hero-feature .icon{width:17px;height:17px;color:var(--yellow)}
+.hero-art{position:relative;display:grid;place-items:center;padding:38px 48px 38px 10px}
+.hero-art:before{content:"";position:absolute;width:360px;height:360px;border:1px solid rgba(255,255,255,.09);border-radius:50%;right:-60px;top:-70px;box-shadow:0 0 0 55px rgba(255,255,255,.018),0 0 0 110px rgba(255,255,255,.014)}
+.match-poster{width:min(100%,355px);background:#fdfcf9;color:var(--navy);border-radius:20px;padding:20px;transform:rotate(3deg);position:relative;box-shadow:0 25px 45px rgba(0,0,0,.25);z-index:1}
+.match-poster:before,.match-poster:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--navy-2);top:73px}
+.match-poster:before{left:-12px}.match-poster:after{right:-12px}
+.poster-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #ccd0d9;padding-bottom:17px;font:800 10px Arial,sans-serif;letter-spacing:1.5px}
+.live-label{display:flex;align-items:center;gap:6px;color:var(--coral)}
+.live-label:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+.poster-title{text-align:center;padding:20px 0 13px}
+.poster-title small{font:700 10px Arial,sans-serif;letter-spacing:3px;color:#8b91a1}
+.poster-title h2{font:900 30px/1.05 Arial,sans-serif;letter-spacing:-1px;margin-top:6px}
+.poster-versus{display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;gap:8px;margin:6px 0 18px}
+.poster-team{text-align:center;border-radius:12px;padding:13px 5px;background:#f3f4f8}
+.poster-team:nth-child(3){background:#fff1f3}
+.poster-team b{font:900 27px Arial,sans-serif}.poster-team span{display:block;font-size:10px;color:#7c8498;margin-top:3px}
+.poster-vs{font:900 italic 17px Arial,sans-serif;text-align:center;color:var(--coral)}
+.poster-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e6e7eb;padding-top:14px;font-size:10px;color:#8a90a0}
+.mini-ball{width:30px;height:30px;color:var(--coral)}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+.entry-card{background:#fff;border:1px solid rgba(229,232,240,.9);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.entry-card:after{content:"";position:absolute;right:-38px;top:-38px;width:115px;height:115px;border-radius:50%;background:#f7f8fc;z-index:0}
+.entry-card.join:after{background:#fff5f6}
+.entry-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:23px;position:relative;z-index:1}
+.entry-number{font:900 13px Arial,sans-serif;color:var(--blue);background:#eef2fd;width:35px;height:35px;border-radius:11px;display:grid;place-items:center;flex:none}
+.join .entry-number{color:var(--coral);background:#fff0f3}
+.entry-head h2{font-size:20px;margin-bottom:5px}.entry-head p{font-size:12px;color:var(--muted);line-height:1.6}
+.field{margin-top:15px;position:relative;z-index:1}
+.field label{display:block;font-size:12px;font-weight:750;color:#555f78;margin-bottom:8px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid #e0e4ed;background:#fafbfc;border-radius:12px;padding:12px 14px;color:var(--ink);transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#96a9e5;background:#fff}
+.field input::placeholder,.field textarea::placeholder{color:#acb3c3}
+.field-row{display:grid;grid-template-columns:1fr 135px;gap:12px}
+.code-input{text-transform:uppercase;letter-spacing:5px;font-weight:850;font-family:Arial,sans-serif;font-size:18px;text-align:center}
+.primary-btn,.secondary-btn,.danger-btn{border:0;border-radius:12px;padding:12px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:800;transition:transform .18s,box-shadow .18s,opacity .18s}
+.primary-btn{background:var(--coral);color:#fff;box-shadow:0 8px 18px rgba(241,91,120,.2)}
+.primary-btn:hover:not(:disabled){background:var(--coral-dark);transform:translateY(-2px);box-shadow:0 11px 24px rgba(241,91,120,.27)}
+.primary-btn.blue{background:var(--blue);box-shadow:0 8px 18px rgba(93,130,230,.2)}
+.primary-btn.blue:hover:not(:disabled){background:#4c70d3}
+.secondary-btn{background:#eef1f7;color:#505b74}
+.secondary-btn:hover:not(:disabled){background:#e4e8f1}
+.danger-btn{background:#fff0f2;color:#d64764}
+.primary-btn:disabled,.secondary-btn:disabled,.danger-btn:disabled{opacity:.45;box-shadow:none}
+.entry-submit{width:100%;margin-top:21px;padding:14px}
+.form-status{min-height:20px;margin-top:12px;color:#d34b65;font-size:12px;line-height:1.6;text-align:center}
+.form-status.success{color:#378976}
+.resume-card{margin-top:22px;border:1px solid #e4e8f3;background:#f0f3fb;border-radius:16px;padding:15px 18px;display:flex;align-items:center;gap:14px}
+.resume-card .icon{color:var(--blue)}
+.resume-copy{flex:1;min-width:0}.resume-copy b{display:block;font-size:13px}.resume-copy span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.landing-note{text-align:center;color:#969daf;font-size:11px;line-height:1.8;margin-top:23px}
+/* 房间 */
+.room-hero{border-radius:26px;background:var(--navy);color:#fff;padding:29px 34px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(23,33,63,.14)}
+.room-hero:after{content:"";position:absolute;right:-100px;top:-180px;width:410px;height:410px;border:70px solid rgba(255,255,255,.025);border-radius:50%;pointer-events:none}
+.room-hero-top{display:flex;justify-content:space-between;gap:25px;align-items:center;position:relative;z-index:1}
+.room-hero .eyebrow{color:#aeb9d5;font-size:10px}
+.room-title-row{display:flex;align-items:center;gap:13px;margin-top:10px;flex-wrap:wrap}
+.room-title-row h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.7px}
+.room-code-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:9px;padding:6px 10px;color:#e9edf7;font:800 13px Arial,sans-serif;letter-spacing:2px}
+.room-code-chip button{border:0;background:transparent;color:#aeb9d5;padding:0;display:grid;place-items:center}
+.room-code-chip .icon{width:15px;height:15px}
+.room-hero-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.room-hero-actions .ghost-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14);color:#fff}
+.room-hero-actions .ghost-btn:hover{background:rgba(255,255,255,.16)}
+.step-bar{display:flex;align-items:center;margin-top:25px;position:relative;z-index:1;max-width:600px}
+.step{display:flex;align-items:center;gap:8px;color:#8794b4;font-size:11px;font-weight:700;white-space:nowrap}
+.step-num{width:25px;height:25px;border:1px solid #586580;border-radius:50%;display:grid;place-items:center;font:800 11px Arial,sans-serif}
+.step.active{color:#fff}.step.active .step-num{background:var(--coral);border-color:var(--coral);box-shadow:0 0 0 5px rgba(241,91,120,.12)}
+.step.done{color:#b9c8e6}.step.done .step-num{background:var(--teal);border-color:var(--teal);color:#fff}
+.step-line{height:1px;background:#44516f;flex:1;margin:0 13px;min-width:25px}
+.room-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr);gap:22px;margin-top:22px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 32px rgba(32,43,77,.06)}
+.stage-card{min-height:510px;padding:25px 30px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.stage-card:before{content:"";position:absolute;left:50%;top:90px;transform:translateX(-50%);width:360px;height:360px;background:radial-gradient(circle,rgba(93,130,230,.07),transparent 68%);pointer-events:none}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.panel-title{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:850}
+.panel-title .icon{color:var(--coral)}
+.status-tag{font-size:10px;font-weight:850;letter-spacing:1.1px;color:#7b859c;background:#f1f3f7;border-radius:999px;padding:6px 10px}
+.status-tag.live{color:#d54865;background:#fff0f3}.status-tag.done{color:#348976;background:#eaf7f2}
+.stage-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px 0 18px;position:relative;z-index:1}
+.turn-kicker{color:var(--coral);font:800 11px Arial,sans-serif;letter-spacing:2.3px;text-transform:uppercase;min-height:16px}
+.turn-name{font-size:clamp(25px,3vw,36px);line-height:1.25;margin-top:9px;font-weight:900;max-width:100%;word-break:break-word}
+.turn-subtitle{font-size:13px;color:var(--muted);line-height:1.7;margin-top:9px;min-height:22px}
+.lottery-button{width:195px;height:195px;border:0;background:transparent;border-radius:50%;position:relative;margin:23px auto 9px;display:grid;place-items:center;color:var(--navy);transition:transform .25s}
+.lottery-button:before,.lottery-button:after{content:"";position:absolute;border-radius:50%;inset:0;border:1px dashed #cbd2e3;transition:.3s}
+.lottery-button:after{inset:12px;border-style:solid;border-color:#edf0f6;background:#f7f8fc;box-shadow:inset 0 0 0 8px #fff,0 14px 30px rgba(29,40,74,.09)}
+.lottery-button:not(:disabled):hover{transform:translateY(-4px) scale(1.02)}
+.lottery-button:not(:disabled):hover:before{transform:rotate(25deg);border-color:var(--coral)}
+.lottery-button:not(:disabled):active{transform:scale(.98)}
+.lottery-button:disabled{opacity:.78}
+.lottery-button.my-turn{opacity:1}
+.lottery-button.my-turn:after{background:#fff7f8;box-shadow:inset 0 0 0 8px #fff,0 14px 35px rgba(241,91,120,.18)}
+.ball-content{position:relative;z-index:2;width:112px;height:112px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 9px 22px rgba(32,43,77,.15);border:1px solid #eff0f4}
+.ball-content .icon{width:70px;height:70px;position:absolute;top:4px;color:#d6dbe6}
+.ball-content b{font-size:14px;margin-top:48px;position:relative;background:rgba(255,255,255,.88);padding:2px 6px;border-radius:5px}
+.ball-content small{font-size:9px;color:#8c94a7;letter-spacing:1.5px;position:relative;background:rgba(255,255,255,.9);padding:0 5px;border-radius:4px}
+.lottery-button.my-turn .ball-content{box-shadow:0 10px 25px rgba(241,91,120,.2)}
+.lottery-button.my-turn .ball-content .icon{color:var(--coral)}
+.lottery-button.drawing:before{animation:spin 1.1s linear infinite;border-color:var(--coral)}
+.lottery-button.drawing .ball-content{animation:ballBounce .65s ease-in-out infinite alternate}
+.stage-hint{font-size:12px;color:#7c859a;min-height:20px}
+.stage-hint strong{color:var(--coral)}
+.host-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.host-controls .primary-btn{min-width:145px}
+.progress-area{position:relative;z-index:1}
+.progress-meta{display:flex;justify-content:space-between;color:#8a92a5;font-size:11px;margin-bottom:8px}
+.progress-track{height:6px;border-radius:99px;background:#eef0f5;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--coral),#f89589);border-radius:99px;transition:width .5s}
+.roster-card{padding:23px;min-height:510px}
+.roster-count{font:800 12px Arial,sans-serif;color:#7d8599;background:#f3f4f8;padding:5px 9px;border-radius:8px}
+.roster-list{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:9px;max-height:430px;overflow:auto;padding-right:2px}
+.roster-item{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #eceef3;border-radius:13px;background:#fcfcfd;transition:.25s}
+.roster-item.current{border-color:#f3a1b2;background:#fff6f8;box-shadow:0 4px 13px rgba(241,91,120,.08)}
+.roster-item.drawn{background:#fafbfe}
+.roster-item.offline{opacity:.58}
+.order-num{font:800 11px Arial,sans-serif;color:#8992a7;width:24px;height:24px;border-radius:8px;background:#eef0f5;display:grid;place-items:center;flex:none}
+.current .order-num{background:var(--coral);color:#fff}
+.roster-person{flex:1;min-width:0}
+.roster-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-name .me{color:var(--blue);font-size:10px;margin-left:5px}
+.roster-state{font-size:10px;color:#949bad;margin-top:4px}
+.roster-state.now{color:var(--coral);font-weight:750}
+.mini-remove{width:27px;height:27px;border:0;border-radius:8px;background:transparent;color:#a1a8b7;display:grid;place-items:center}
+.mini-remove:hover{background:#fff0f2;color:var(--coral)}
+.mini-remove .icon{width:15px;height:15px}
+.empty-roster{text-align:center;padding:40px 10px;color:var(--muted);font-size:12px}
+.groups-section{margin-top:22px;padding:26px 28px}
+.group-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px}
+.group-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fcfcfd;min-height:150px}
+.group-head{display:flex;align-items:center;gap:10px;padding:14px 15px;background:var(--group-soft)}
+.group-color{width:9px;height:28px;border-radius:99px;background:var(--group)}
+.group-head h3{font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.group-head span{font:800 11px Arial,sans-serif;color:#70798e}
+.group-members{padding:10px 14px;display:flex;flex-direction:column;gap:7px}
+.group-member{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.5}
+.group-member:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--group);flex:none}
+.group-member span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.group-member small{margin-left:auto;color:#a0a7b6;font:700 10px Arial,sans-serif}
+.group-empty{font-size:11px;color:#a1a8b7;text-align:center;padding:20px 0}
+.room-footnote{display:flex;align-items:flex-start;gap:8px;color:#9098aa;font-size:11px;line-height:1.7;margin-top:17px}
+.room-footnote .icon{width:15px;height:15px;margin-top:1px}
+/* 弹层 */
+.dialog{border:0;border-radius:22px;padding:0;width:min(440px,calc(100vw - 32px));color:var(--ink);box-shadow:0 28px 80px rgba(19,28,55,.3)}
+.dialog::backdrop{background:rgba(16,24,47,.62);backdrop-filter:blur(5px)}
+.dialog-body{padding:28px}
+.dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px}
+.dialog-head h2{font-size:21px}.dialog-head p{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.6}
+.dialog-close{border:0;background:#f1f3f7;color:#7b8497;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.field-help{font-size:11px;color:var(--muted);line-height:1.6;margin-top:7px}
+.reveal-overlay{position:fixed;inset:0;z-index:100;background:rgba(14,21,43,.88);backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden}
+.reveal-overlay:before{content:"";position:absolute;width:700px;height:700px;background:conic-gradient(from 0deg,transparent,rgba(246,196,83,.08),transparent,rgba(241,91,120,.1),transparent,rgba(93,130,230,.08),transparent);animation:spin 16s linear infinite}
+.reveal-wrap{width:min(420px,100%);text-align:center;position:relative;z-index:1}
+.reveal-overline{font:800 11px Arial,sans-serif;letter-spacing:3px;color:#b6c1dc}
+.reveal-card{margin:22px auto;background:#fff;border-radius:27px;padding:35px 25px 30px;min-height:335px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:cardIn .45s cubic-bezier(.2,.8,.2,1)}
+.reveal-card:before{content:"";position:absolute;inset:10px;border:1px dashed #e1e4eb;border-radius:20px;pointer-events:none}
+.reveal-number{font:800 10px Arial,sans-serif;letter-spacing:2px;color:#959db0}
+.reveal-name{font-size:24px;font-weight:900;margin-top:12px;max-width:100%;word-break:break-word}
+.reveal-ball{width:95px;height:95px;color:var(--coral);margin:22px 0 12px;animation:ballBounce .65s ease-in-out infinite alternate}
+.reveal-wait{font-size:12px;color:#8b94a8;letter-spacing:2px}
+.reveal-result{display:none;position:relative;z-index:1;animation:resultIn .45s ease-out}
+.reveal-result small{display:block;color:#939bad;font-size:11px;letter-spacing:2px;margin-top:22px}
+.reveal-result strong{display:block;font-size:48px;line-height:1.15;color:var(--reveal-color,var(--coral));margin-top:7px;word-break:break-word}
+.reveal-result span{display:inline-block;margin-top:13px;background:var(--reveal-soft,#fff0f3);color:var(--reveal-color,var(--coral));font-size:12px;font-weight:800;padding:6px 13px;border-radius:999px}
+.reveal-card.revealed .reveal-ball,.reveal-card.revealed .reveal-wait{display:none}
+.reveal-card.revealed .reveal-result{display:block}
+.reveal-close{margin:0 auto;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 24px;font-size:12px;font-weight:700}
+.toast-stack{position:fixed;z-index:200;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(420px,calc(100vw - 30px))}
+.toast{background:#202b49;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(15,22,43,.25);border-radius:12px;padding:11px 17px;font-size:12px;line-height:1.6;animation:toastIn .25s ease-out;text-align:center}
+.site-footer{text-align:center;color:#a0a7b7;font-size:10px;line-height:1.8;padding:0 20px 28px;letter-spacing:.3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ballBounce{to{transform:translateY(-9px) rotate(5deg)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(25px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes resultIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(min-width:1000px){.group-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
+@media(max-width:850px){
+  .landing-hero{grid-template-columns:1fr}.hero-copy{padding:44px 38px}.hero-art{display:none}
+  .room-grid{grid-template-columns:1fr}.roster-card{min-height:0}.roster-list{max-height:none}
+  .stage-card{min-height:500px}.group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .site-header{height:70px;padding:0 16px}.brand-mark{width:38px;height:38px;border-radius:12px}.brand-copy strong{font-size:11px;letter-spacing:1px}.brand-copy span{font-size:8px;letter-spacing:1.2px}
+  .net-badge{padding:6px 9px;font-size:10px}.net-badge .net-label{display:none}.header-actions{gap:6px}.header-actions .ghost-btn{padding:8px 10px;font-size:11px}
+  main{padding:0 14px 35px}.landing-hero{border-radius:22px;min-height:355px}.hero-copy{padding:38px 25px}.hero-copy h1{font-size:37px}.hero-copy>p{font-size:13px}.hero-features{gap:14px 20px;margin-top:25px}
+  .entry-grid{grid-template-columns:1fr;gap:14px;margin-top:14px}.entry-card{padding:23px 20px}.field-row{grid-template-columns:1fr 115px}
+  .resume-card{align-items:flex-start;flex-wrap:wrap}.resume-copy{min-width:180px}.resume-card .secondary-btn{margin-left:33px}
+  .room-hero{padding:24px 20px;border-radius:21px}.room-hero-top{align-items:flex-start;flex-direction:column;gap:18px}.room-hero-actions{width:100%;justify-content:flex-start}.room-title-row h1{font-size:25px}.step-bar{margin-top:22px}.step{font-size:10px;gap:6px}.step-line{margin:0 8px;min-width:12px}
+  .room-grid{margin-top:14px;gap:14px}.stage-card{padding:21px 18px;min-height:490px}.lottery-button{width:180px;height:180px}.host-controls{flex-direction:column;width:100%}.host-controls button{width:100%}
+  .roster-card{padding:20px}.groups-section{margin-top:14px;padding:22px 18px}.group-grid{grid-template-columns:1fr 1fr;gap:10px}.group-head{padding:12px}.group-members{padding:10px 12px}.group-head h3{font-size:13px}
+  .dialog-body{padding:23px 20px}.reveal-card{padding:30px 18px;min-height:320px}.reveal-result strong{font-size:41px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.8 6.2 6.7.6-5.1 4.5 1.5 6.6-5.9-3.5-5.9 3.5 1.5-6.6-5.1-4.5 6.7-.6L12 2Z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M28 13c19 20 19 54 0 74M72 13c-19 20-19 54 0 74" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="m24 25 9 2m-7 8 9 2m-8 8 9 1m-9 9 9-1m-7 9 9-2m-5 10 8-3M76 25l-9 2m7 8-9 2m8 8-9 1m9 9-9-1m7 9-9-2m5 10-8-3" stroke="currentColor" stroke-width="2.5" fill="none"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.5a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.5 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.12.38.35.72.68.96.3.21.7.33 1.1.33H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.71Z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 2 4 4-4 4m0 4 4 4-4 4M2 6h2.5c5.5 0 9.5 12 15 12H22M2 18h2.5c2.2 0 4.1-2 6-4.4M14 8.7c1.7-1.7 3.5-2.7 5.5-2.7H22"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3m5-9V2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8v-1"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></symbol>
+</svg>
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark"><svg class="icon"><use href="#i-star"/></svg></div>
+    <div class="brand-copy"><strong>SCHOOL IDOL KOSHIEN</strong><span>FAN EVENT · GROUP DRAW</span></div>
+  </div>
+  <div class="header-actions">
+    <span class="net-badge" id="netBadge" hidden><i class="net-dot"></i><span class="net-label" id="netLabel">房间已连接</span><span id="netRoom"></span></span>
+    <button class="ghost-btn" id="leaveRoomBtn" hidden><svg class="icon"><use href="#i-exit"/></svg><span id="leaveLabel">退出房间</span></button>
+  </div>
+</header>
+<main>
+  <section id="landing">
+    <div class="landing-hero">
+      <div class="hero-copy">
+        <span class="eyebrow">LoveLive! Series 同人活动</span>
+        <h1>同台伙伴，<br>交给<em>这一刻。</em></h1>
+        <p>为甲子园小组对抗表演而生。邀请每位参与者进入房间，在自己的设备上依次抽签，让分组结果成为全场共同见证的高光时刻。</p>
+        <div class="hero-features">
+          <span class="hero-feature"><svg class="icon"><use href="#i-users"/></svg>多人实时同步</span>
+          <span class="hero-feature"><svg class="icon"><use href="#i-shield"/></svg>均衡随机分组</span>
+          <span class="hero-feature"><svg class="icon"><use href="#i-link"/></svg>链接一键邀请</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="match-poster">
+          <div class="poster-top"><span>SCHOOL IDOL FESTIVAL</span><span class="live-label">LIVE DRAW</span></div>
+          <div class="poster-title"><small>KOSHIEN FAN EVENT</small><h2>DRAW YOUR<br>DREAM TEAM</h2></div>
+          <div class="poster-versus"><div class="poster-team"><b>A</b><span>TEAM</span></div><div class="poster-vs">VS</div><div class="poster-team"><b>B</b><span>TEAM</span></div></div>
+          <div class="poster-bottom"><span>NO. 01 / GROUP STAGE</span><svg class="icon mini-ball"><use href="#i-ball"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <div class="resume-card" id="resumeCard" hidden>
+      <svg class="icon"><use href="#i-history"/></svg>
+      <div class="resume-copy"><b>发现未结束的房主房间 <span id="resumeCode" style="display:inline;color:var(--coral);font-weight:800"></span></b><span id="resumeInfo">可以继续上次的抽签进度</span></div>
+      <button class="secondary-btn" id="resumeBtn">恢复房间</button>
+      <button class="mini-remove" id="discardResumeBtn" title="删除恢复记录"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="entry-grid">
+      <form class="entry-card" id="createForm">
+        <div class="entry-head"><span class="entry-number">01</span><div><h2>创建抽签房间</h2><p>你是房主，也将作为第一位参与者加入</p></div></div>
+        <div class="field-row">
+          <div class="field"><label for="hostName">你的昵称</label><input id="hostName" maxlength="16" placeholder="请输入昵称" autocomplete="nickname" required></div>
+          <div class="field"><label for="groupCount">小组数量</label><select id="groupCount"><option value="2">2 组</option><option value="3" selected>3 组</option><option value="4">4 组</option><option value="5">5 组</option><option value="6">6 组</option><option value="7">7 组</option><option value="8">8 组</option></select></div>
+        </div>
+        <button class="primary-btn entry-submit" id="createBtn" type="submit">创建房间<svg class="icon"><use href="#i-share"/></svg></button>
+      </form>
+      <form class="entry-card join" id="joinForm">
+        <div class="entry-head"><span class="entry-number">02</span><div><h2>加入抽签房间</h2><p>输入房主分享的 5 位房间码即可参与</p></div></div>
+        <div class="field-row">
+          <div class="field"><label for="joinName">你的昵称</label><input id="joinName" maxlength="16" placeholder="请输入昵称" autocomplete="nickname" required></div>
+          <div class="field"><label for="joinCode">房间码</label><input class="code-input" id="joinCode" maxlength="5" placeholder="ABCDE" autocomplete="off" required></div>
+        </div>
+        <button class="primary-btn blue entry-submit" id="joinBtn" type="submit">加入房间<svg class="icon"><use href="#i-link"/></svg></button>
+      </form>
+    </div>
+    <div class="form-status" id="landingStatus" role="status"></div>
+    <p class="landing-note">无需注册或下载。联机由公共 MQTT 服务中转，房主需在活动期间保持页面开启。<br>房间码仅用于本次活动，请勿在房间内传输敏感信息。</p>
+  </section>
+
+  <section id="room" hidden>
+    <div class="room-hero">
+      <div class="room-hero-top">
+        <div>
+          <span class="eyebrow">LIVE DRAWING SESSION</span>
+          <div class="room-title-row"><h1 id="eventTitle">学园偶像甲子园 · 分组抽签</h1><span class="room-code-chip"><span id="headerRoomCode">-----</span><button id="copyCodeBtn" title="复制房间码"><svg class="icon"><use href="#i-copy"/></svg></button></span></div>
+        </div>
+        <div class="room-hero-actions">
+          <button class="ghost-btn" id="settingsBtn" hidden><svg class="icon"><use href="#i-settings"/></svg>房间设置</button>
+          <button class="ghost-btn" id="shareBtn"><svg class="icon"><use href="#i-share"/></svg>分享邀请链接</button>
+        </div>
+      </div>
+      <div class="step-bar">
+        <div class="step" id="step1"><span class="step-num">1</span>成员集结</div><div class="step-line"></div>
+        <div class="step" id="step2"><span class="step-num">2</span>依次抽签</div><div class="step-line"></div>
+        <div class="step" id="step3"><span class="step-num">3</span>分组完成</div>
+      </div>
+    </div>
+    <div class="room-grid">
+      <section class="panel stage-card">
+        <div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-star"/></svg>抽签舞台</div><span class="status-tag" id="stageStatus">WAITING</span></div>
+        <div class="stage-center">
+          <div class="turn-kicker" id="turnKicker">GET READY</div>
+          <h2 class="turn-name" id="turnName">等待成员加入</h2>
+          <p class="turn-subtitle" id="turnSubtitle">分享邀请链接，让大家在自己的设备上加入房间</p>
+          <button class="lottery-button" id="drawBtn" disabled aria-label="点击抽签">
+            <span class="ball-content"><svg class="icon"><use href="#i-ball"/></svg><b id="drawBtnText">尚未开始</b><small>DRAW THE LOT</small></span>
+          </button>
+          <div class="stage-hint" id="stageHint">房主开始抽签后，将按名单顺序进行</div>
+          <div class="host-controls" id="hostWaitingControls" hidden>
+            <button class="secondary-btn" id="shuffleBtn"><svg class="icon"><use href="#i-shuffle"/></svg>随机排序</button>
+            <button class="primary-btn" id="startBtn">开始抽签<svg class="icon"><use href="#i-star"/></svg></button>
+          </div>
+          <div class="host-controls" id="hostActiveControls" hidden>
+            <button class="secondary-btn" id="skipBtn">跳过当前回合</button>
+            <button class="danger-btn" id="resetBtn">重新抽签</button>
+          </div>
+          <div class="host-controls" id="hostCompleteControls" hidden>
+            <button class="secondary-btn" id="copyResultBtn"><svg class="icon"><use href="#i-copy"/></svg>复制分组结果</button>
+            <button class="primary-btn" id="againBtn"><svg class="icon"><use href="#i-shuffle"/></svg>再来一轮</button>
+          </div>
+        </div>
+        <div class="progress-area"><div class="progress-meta"><span id="progressLabel">抽签进度</span><span id="progressText">0 / 0</span></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+      </section>
+      <aside class="panel roster-card">
+        <div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-users"/></svg>参与名单 <span style="font-size:10px;color:#9aa2b3;font-weight:500">按此顺序</span></div><span class="roster-count" id="rosterCount">0 人</span></div>
+        <ol class="roster-list" id="rosterList"></ol>
+        <div class="room-footnote"><svg class="icon"><use href="#i-info"/></svg><span id="rosterNote">只有轮到自己时，抽签按钮才会点亮。网络断开后重新进入同一房间即可恢复身份。</span></div>
+      </aside>
+    </div>
+    <section class="panel groups-section">
+      <div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-users"/></svg>实时分组看板</div><span class="status-tag" id="balanceTag">自动均衡分配</span></div>
+      <div class="group-grid" id="groupGrid"></div>
+    </section>
+    <div class="room-footnote"><svg class="icon"><use href="#i-shield"/></svg><span>随机签池由房主端生成，每一签对应一个小组席位；正常完成时，任意两组人数差不超过 1。公共页面仅同步昵称与抽签结果。</span></div>
+  </section>
+</main>
+<footer class="site-footer">非官方同人活动工具 · 为每一份热爱与同台相遇而制作<br>LOVE LIVE! SERIES FAN EVENT / SCHOOL IDOL KOSHIEN</footer>
+
+<dialog class="dialog" id="settingsDialog">
+  <form class="dialog-body" id="settingsForm">
+    <div class="dialog-head"><div><h2>房间设置</h2><p>仅在开始抽签前可修改活动与小组信息</p></div><button type="button" class="dialog-close" data-close="settingsDialog"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="field"><label for="settingsTitle">活动名称</label><input id="settingsTitle" maxlength="30" required></div>
+    <div class="field"><label for="settingsCount">小组数量</label><select id="settingsCount"><option value="2">2 组</option><option value="3">3 组</option><option value="4">4 组</option><option value="5">5 组</option><option value="6">6 组</option><option value="7">7 组</option><option value="8">8 组</option></select></div>
+    <div class="field"><label for="settingsNames">小组名称</label><textarea id="settingsNames" rows="2" placeholder="A 组，B 组，C 组"></textarea><p class="field-help">使用逗号分隔，留空则自动命名。名称数量需与小组数量一致。</p></div>
+    <div class="form-status" id="settingsStatus"></div>
+    <div class="dialog-actions"><button type="button" class="secondary-btn" data-close="settingsDialog">取消</button><button type="submit" class="primary-btn">保存设置</button></div>
+  </form>
+</dialog>
+<dialog class="dialog" id="confirmDialog">
+  <div class="dialog-body"><div class="dialog-head"><div><h2 id="confirmTitle">确认操作</h2><p id="confirmText"></p></div></div><div class="dialog-actions"><button class="secondary-btn" id="confirmCancel">取消</button><button class="primary-btn" id="confirmOk">确认</button></div></div>
+</dialog>
+<div class="reveal-overlay" id="revealOverlay" hidden role="dialog" aria-modal="true" aria-label="抽签结果">
+  <div class="reveal-wrap">
+    <div class="reveal-overline">THE MOMENT OF DESTINY</div>
+    <div class="reveal-card" id="revealCard">
+      <span class="reveal-number" id="revealNumber">DRAW NO. 01</span>
+      <h2 class="reveal-name" id="revealName"></h2>
+      <svg class="icon reveal-ball" id="revealBall"><use href="#i-ball"/></svg>
+      <span class="reveal-wait" id="revealWait">正在开启命运之签</span>
+      <div class="reveal-result"><small>YOU JOIN</small><strong id="revealGroup"></strong><span>新的舞台，一起闪耀</span></div>
+    </div>
+    <button class="reveal-close" id="revealClose">继续</button>
+  </div>
+</div>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<script src="mqtt.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
+const COLORS = [
+  {color:'#ef5b78',soft:'#fff0f3'},{color:'#5b80df',soft:'#eef2fd'},
+  {color:'#d49a27',soft:'#fff7e5'},{color:'#48a99f',soft:'#eaf8f5'},
+  {color:'#9a70d3',soft:'#f5effc'},{color:'#e58245',soft:'#fff3e9'},
+  {color:'#488fbd',soft:'#edf6fb'},{color:'#b36691',soft:'#faeff5'}
+];
+const HOST_SAVE_KEY = 'koshien-draw-host-v1';
+const NAME_KEY = 'koshien-draw-name-v1';
+let state = null;
+let drawDeck = [];
+let revealTimer = null, revealCloseTimer = null, drawTimeout = null;
+let confirmAction = null;
+let drawPending = false;
+let hostLastSeen = 0;
+const NET = {
+  role:null, room:'', myId:'', name:'', client:null, connected:false, brokerIdx:0,
+  joined:false, generation:0, heartbeat:null, ping:null, joinTimeout:null, lastSeen:{}, processed:new Set()
+};
+
+function uid(){
+  const a = new Uint8Array(12);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for(let i=0;i<a.length;i++) a[i]=Math.random()*256;
+  return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');
+}
+function randomInt(max){
+  if(window.crypto && crypto.getRandomValues){
+    const a=new Uint32Array(1), limit=Math.floor(0x100000000/max)*max;
+    do{crypto.getRandomValues(a)}while(a[0]>=limit);
+    return a[0]%max;
+  }
+  return Math.floor(Math.random()*max);
+}
+function shuffled(list){
+  const a=list.slice();
+  for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function makeCode(){
+  const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';
+  for(let i=0;i<5;i++)s+=chars[randomInt(chars.length)];
+  return s;
+}
+function cleanName(value){return String(value||'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,16)}
+function cleanCode(value){return String(value||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,5)}
+function safeGet(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function safeSet(key,value){try{localStorage.setItem(key,value)}catch(e){}}
+function safeRemove(key){try{localStorage.removeItem(key)}catch(e){}}
+function esc(value){return String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+function topic(){return 'lovelive-koshien-draw/v1/room/'+NET.room}
+function groupDefaults(count){return Array.from({length:count},(_,i)=>({name:String.fromCharCode(65+i)+' 组'}))}
+function statusName(status){return {waiting:'成员集结中',active:'抽签进行中',complete:'分组已完成'}[status]||'正在同步'}
+function participantDone(p){return p.group!==null||p.skipped}
+function drawnCount(){return state?state.participants.filter(p=>p.group!==null).length:0}
+function resolvedCount(){return state?state.participants.filter(participantDone).length:0}
+function currentParticipant(){return state&&state.turn>=0?state.participants[state.turn]||null:null}
+function isHost(){return NET.role==='host'}
+function inviteLink(){const u=new URL(location.href);u.search='?room='+encodeURIComponent(NET.room);u.hash='';return u.toString()}
+
+function initialState(hostId,name,count){
+  return {version:1,title:'学园偶像甲子园 · 分组抽签',status:'waiting',groups:groupDefaults(count),
+    participants:[{id:hostId,name,host:true,online:true,group:null,skipped:false,drawOrder:0}],
+    records:[],turn:0,revision:0,createdAt:Date.now()};
+}
+function normalizeState(raw){
+  if(!raw||raw.version!==1||!Array.isArray(raw.groups)||!Array.isArray(raw.participants))return null;
+  if(raw.groups.length<2||raw.groups.length>8||raw.participants.length<1||raw.participants.length>60)return null;
+  const groups=raw.groups.slice(0,8).map((g,i)=>({name:String(g&&g.name||String.fromCharCode(65+i)+' 组').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,12)||String.fromCharCode(65+i)+' 组'}));
+  const ids=new Set();
+  const participants=raw.participants.slice(0,60).map(p=>({
+    id:String(p.id||'').slice(0,40),name:cleanName(p.name)||'未命名成员',host:!!p.host,online:!!p.online,
+    group:Number.isInteger(p.group)&&p.group>=0&&p.group<groups.length?p.group:null,
+    skipped:!!p.skipped,drawOrder:Number.isInteger(p.drawOrder)?p.drawOrder:0
+  })).filter(p=>p.id&&!ids.has(p.id)&&ids.add(p.id));
+  if(!participants.length)return null;
+  const records=Array.isArray(raw.records)?raw.records.slice(-60).map((r,i)=>({playerId:String(r.playerId||''),name:cleanName(r.name)||'成员',group:Number.isInteger(r.group)&&r.group>=0&&r.group<groups.length?r.group:0,no:i+1})): [];
+  return {version:1,title:String(raw.title||'学园偶像甲子园 · 分组抽签').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,30)||'学园偶像甲子园 · 分组抽签',
+    status:['waiting','active','complete'].includes(raw.status)?raw.status:'waiting',groups,participants,records,
+    turn:Number.isInteger(raw.turn)?Math.max(-1,Math.min(participants.length-1,raw.turn)):0,
+    revision:Number.isInteger(raw.revision)?raw.revision:0,createdAt:Number(raw.createdAt)||Date.now()};
+}
+function getHostSave(){
+  try{const s=JSON.parse(safeGet(HOST_SAVE_KEY));const normalized=normalizeState(s&&s.state);if(!normalized||!CODE_RE.test(s.room)||!s.myId)return null;return {...s,state:normalized}}catch(e){return null}
+}
+function saveHost(){
+  if(!isHost()||!state)return;
+  safeSet(HOST_SAVE_KEY,JSON.stringify({room:NET.room,myId:NET.myId,name:NET.name,state,deck:drawDeck,brokerIdx:NET.brokerIdx}));
+}
+function playerIdentity(room){
+  const key='koshien-draw-player-'+room;
+  try{const v=JSON.parse(safeGet(key));if(v&&v.id)return v}catch(e){}
+  const value={id:uid(),name:''};safeSet(key,JSON.stringify(value));return value;
+}
+function savePlayerName(){
+  if(!NET.room||!NET.myId)return;
+  safeSet('koshien-draw-player-'+NET.room,JSON.stringify({id:NET.myId,name:NET.name}));
+}
+
+function setLandingStatus(text,success=false){$('landingStatus').textContent=text;$('landingStatus').classList.toggle('success',success)}
+function toast(text){
+  const el=document.createElement('div');el.className='toast';el.textContent=text;$('toastStack').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),250)},2800);
+}
+async function copyText(text){
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return}
+  const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+  const ok=document.execCommand('copy');ta.remove();if(!ok)throw new Error('copy');
+}
+async function copyWithToast(text,message){try{await copyText(text);toast(message)}catch(e){toast('复制失败，请手动复制：'+text)}}
+function setRoomUrl(room){try{history.replaceState(null,'',location.pathname+'?room='+room)}catch(e){}}
+function clearRoomUrl(){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+
+function showRoom(){
+  $('landing').hidden=true;$('room').hidden=false;$('leaveRoomBtn').hidden=false;$('netBadge').hidden=false;
+  $('leaveLabel').textContent=isHost()?'关闭房间':'退出房间';
+  $('headerRoomCode').textContent=NET.room;$('netRoom').textContent=NET.room;
+  render();window.scrollTo({top:0,behavior:'smooth'});
+}
+function showLanding(){
+  $('landing').hidden=false;$('room').hidden=true;$('leaveRoomBtn').hidden=true;$('netBadge').hidden=true;
+  $('joinCode').value='';state=null;NET.joined=false;drawPending=false;hideReveal();refreshResume();
+}
+function renderConnection(){
+  const badge=$('netBadge');if(!NET.room)return;
+  const online=NET.connected&&(isHost()||Date.now()-hostLastSeen<25000);
+  badge.classList.toggle('offline',!online);
+  $('netLabel').textContent=!NET.connected?'连接中断，重连中':isHost()?'房主在线':online?'实时同步中':'等待房主重连';
+}
+function render(){
+  if(!state)return;
+  $('eventTitle').textContent=state.title;$('settingsBtn').hidden=!isHost()||state.status!=='waiting';
+  $('headerRoomCode').textContent=NET.room;
+  const status=$('stageStatus');status.className='status-tag '+(state.status==='active'?'live':state.status==='complete'?'done':'');
+  status.textContent=state.status==='waiting'?'WAITING':state.status==='active'?'LIVE DRAW':'COMPLETED';
+  ['step1','step2','step3'].forEach((id,i)=>{const el=$(id);el.className='step '+(i===0?(state.status==='waiting'?'active':'done'):i===1?(state.status==='active'?'active':state.status==='complete'?'done':''):state.status==='complete'?'active':'');const n=el.querySelector('.step-num');n.innerHTML=(i===0&&state.status!=='waiting')||(i===1&&state.status==='complete')?'<svg class="icon" style="width:13px;height:13px"><use href="#i-check"/></svg>':String(i+1)});
+  renderStage();renderRoster();renderGroups();renderConnection();
+}
+function renderStage(){
+  const current=currentParticipant(),me=state.participants.find(p=>p.id===NET.myId);
+  const waiting=state.status==='waiting',active=state.status==='active',complete=state.status==='complete';
+  const myTurn=active&&current&&current.id===NET.myId&&!drawPending;
+  const total=state.participants.length,resolved=resolvedCount();
+  $('hostWaitingControls').hidden=!isHost()||!waiting;
+  $('hostActiveControls').hidden=!isHost()||!active;
+  $('hostCompleteControls').hidden=!isHost()||!complete;
+  $('startBtn').disabled=total<2||total<state.groups.length;
+  $('skipBtn').disabled=!current;
+  const btn=$('drawBtn');btn.disabled=!myTurn;btn.classList.toggle('my-turn',!!myTurn);btn.classList.toggle('drawing',drawPending);
+  if(waiting){
+    $('turnKicker').textContent='GET READY';$('turnName').textContent=total<2?'等待成员加入':'成员集结完成';
+    $('turnSubtitle').textContent=isHost()?'确认名单与顺序后，由你开启本轮抽签':'等待房主确认名单并开始抽签';
+    $('drawBtnText').textContent='尚未开始';
+    $('stageHint').innerHTML=total<state.groups.length?'至少需要 <strong>'+state.groups.length+' 位成员</strong>，才能均分到 '+state.groups.length+' 个小组':isHost()?'当前 '+total+' 位成员，点击「开始抽签」后顺序将锁定':'分享当前页面给伙伴，可邀请更多成员加入';
+  }else if(active&&current){
+    $('turnKicker').textContent='DRAW NO. '+String(drawnCount()+1).padStart(2,'0');
+    $('turnName').textContent=current.name;
+    $('turnSubtitle').textContent=current.id===NET.myId?'轮到你了，点击下方的命运之球':'请 '+current.name+' 在自己的设备上点击抽签';
+    $('drawBtnText').textContent=drawPending?'开启中':current.id===NET.myId?'点击抽签':'等待抽签';
+    $('stageHint').innerHTML=current.id===NET.myId?'只轮到你时按钮才会点亮，<strong>结果将对全员公开</strong>':'其他成员请稍候，结果揭晓后自动进入下一位';
+  }else{
+    $('turnKicker').textContent='ALL MEMBERS READY';$('turnName').textContent='分组结果已诞生';
+    $('turnSubtitle').textContent='每一组都是全新的舞台，期待大家的同台表演';
+    $('drawBtnText').textContent='抽签完成';$('stageHint').textContent='可复制分组结果，分享到活动群聊';
+  }
+  $('progressText').textContent=resolved+' / '+total;$('progressLabel').textContent=complete?'本轮抽签完成':'抽签进度';
+  $('progressFill').style.width=(total?resolved/total*100:0)+'%';
+  if(!me&&NET.joined)$('stageHint').textContent='正在同步参与身份，请稍候';
+}
+function renderRoster(){
+  $('rosterCount').textContent=state.participants.length+' 人';
+  const current=currentParticipant();
+  $('rosterList').innerHTML=state.participants.map((p,i)=>{
+    const isCurrent=state.status==='active'&&current&&current.id===p.id;
+    let status=p.skipped?'已跳过':p.group!==null?'已加入 '+state.groups[p.group].name:isCurrent?'当前回合':'等待抽签';
+    if(state.status==='waiting')status=p.host?'房主 · 已就位':p.online?'已就位':'等待重连';
+    else if(!p.online&&!p.host&&p.group===null&&!p.skipped)status+=' · 离线';
+    return '<li class="roster-item '+(isCurrent?'current ':'')+(p.group!==null?'drawn ':'')+(!p.online?'offline':'')+'">'+
+      '<span class="order-num">'+String(i+1).padStart(2,'0')+'</span><div class="roster-person"><div class="roster-name">'+esc(p.name)+(p.id===NET.myId?'<span class="me">我</span>':'')+'</div><div class="roster-state '+(isCurrent?'now':'')+'">'+esc(status)+'</div></div>'+
+      (isHost()&&state.status==='waiting'&&!p.host?'<button class="mini-remove" data-remove="'+esc(p.id)+'" title="移出 '+esc(p.name)+'"><svg class="icon"><use href="#i-close"/></svg></button>':'')+'</li>'
+  }).join('')||'<li class="empty-roster">等待成员加入</li>';
+}
+function renderGroups(){
+  $('groupGrid').innerHTML=state.groups.map((g,i)=>{
+    const members=state.participants.filter(p=>p.group===i).sort((a,b)=>a.drawOrder-b.drawOrder),c=COLORS[i%COLORS.length];
+    return '<article class="group-card" style="--group:'+c.color+';--group-soft:'+c.soft+'"><div class="group-head"><i class="group-color"></i><h3>'+esc(g.name)+'</h3><span>'+members.length+' 人</span></div><div class="group-members">'+
+      (members.length?members.map(p=>'<div class="group-member"><span>'+esc(p.name)+'</span><small>NO.'+String(p.drawOrder).padStart(2,'0')+'</small></div>').join(''):'<div class="group-empty">等待命运分配</div>')+'</div></article>'
+  }).join('');
+  const counts=state.groups.map((_,i)=>state.participants.filter(p=>p.group===i).length);
+  const balanced=counts.length&&Math.max(...counts)-Math.min(...counts)<=1;
+  $('balanceTag').textContent=drawnCount()===0?'自动均衡分配':balanced?'当前分配均衡':'含跳过回合';
+  $('balanceTag').classList.toggle('done',state.status==='complete'&&balanced);
+}
+function resultText(){
+  if(!state)return'';
+  const lines=[state.title,'房间码：'+NET.room,''];
+  state.groups.forEach((g,i)=>{const members=state.participants.filter(p=>p.group===i).sort((a,b)=>a.drawOrder-b.drawOrder);lines.push('【'+g.name+'】 '+(members.length?members.map(p=>p.name).join('、'):'暂无成员'))});
+  const skipped=state.participants.filter(p=>p.skipped);if(skipped.length)lines.push('【未参与】 '+skipped.map(p=>p.name).join('、'));
+  lines.push('','—— 学园偶像甲子园 · 分组抽签');return lines.join('\n');
+}
+
+function send(msg){
+  if(!NET.client||!NET.connected)return false;
+  try{NET.client.publish(topic(),JSON.stringify({...msg,from:NET.myId}),{qos:0});return true}catch(e){return false}
+}
+function publishState(){
+  if(!isHost()||!NET.connected||!state)return;
+  try{NET.client.publish(topic(),JSON.stringify({type:'state',state,sentAt:Date.now()}),{retain:true,qos:0})}catch(e){}
+}
+function clearRetained(){if(NET.client&&NET.connected&&NET.room)try{NET.client.publish(topic(),'',{retain:true,qos:0})}catch(e){}}
+function stopTimers(){['heartbeat','ping','joinTimeout'].forEach(k=>{if(NET[k]){clearInterval(NET[k]);clearTimeout(NET[k]);NET[k]=null}})}
+function dropClient(){
+  stopTimers();NET.generation++;const c=NET.client;NET.client=null;NET.connected=false;
+  if(c)setTimeout(()=>{try{c.end(true)}catch(e){}},80);
+}
+function startHostTimers(){
+  stopTimers();NET.heartbeat=setInterval(()=>{publishState();const now=Date.now();let changed=false;state.participants.forEach(p=>{if(!p.host&&p.online&&now-(NET.lastSeen[p.id]||0)>26000){p.online=false;changed=true}});if(changed){state.revision++;saveHost();publishState();render()}},10000);
+}
+function startGuestTimers(){
+  stopTimers();NET.ping=setInterval(()=>{send({type:'ping',id:NET.myId});renderConnection()},8000);
+}
+function connect(order,onReady,onFail){
+  dropClient();const generation=NET.generation;let pos=0,settled=false;
+  const attempt=()=>{
+    if(generation!==NET.generation)return;
+    if(pos>=order.length){onFail('暂时无法连接联机服务，请检查网络后重试');return}
+    const idx=order[pos++],url=BROKERS[idx];let subscribeHandled=false;
+    const c=mqtt.connect(url,{clientId:'koshien-'+uid(),keepalive:25,reconnectPeriod:3000,connectTimeout:8000,clean:true});
+    NET.client=c;
+    c.on('connect',()=>{
+      if(generation!==NET.generation||NET.client!==c)return;
+      NET.connected=true;NET.brokerIdx=idx;renderConnection();
+      c.subscribe(topic(),{qos:0},err=>{
+        if(generation!==NET.generation||NET.client!==c)return;
+        if(err){if(!settled){settled=true;try{c.end(true)}catch(e){}attempt()}return}
+        if(!settled){settled=true;subscribeHandled=true;onReady(c)}else if(isHost())publishState();else sendHello();
+      });
+    });
+    c.on('message',(t,raw)=>{if(generation===NET.generation&&NET.client===c)handleMessage(raw.toString())});
+    c.on('error',()=>{if(generation!==NET.generation||NET.client!==c)return;if(!settled){settled=true;try{c.end(true)}catch(e){}attempt()}});
+    c.on('close',()=>{if(generation!==NET.generation||NET.client!==c)return;NET.connected=false;renderConnection();if(!settled&&!subscribeHandled){} });
+  };attempt();
+}
+function createRoom(name,count){
+  dropClient();hideReveal();NET.role='host';NET.room=makeCode();NET.myId=uid();NET.name=name;NET.joined=true;NET.lastSeen={};NET.processed=new Set();
+  state=initialState(NET.myId,name,count);drawDeck=[];safeSet(NAME_KEY,name);saveHost();setRoomUrl(NET.room);showRoom();
+  setLandingStatus('');connect([0,1],()=>{startHostTimers();publishState();saveHost();toast('房间创建成功，快邀请伙伴加入吧')},err=>{toast(err)});
+}
+function joinRoom(code,name){
+  dropClient();hideReveal();const identity=playerIdentity(code);
+  NET.role='guest';NET.room=code;NET.myId=identity.id;NET.name=name;NET.joined=false;NET.brokerIdx=0;state=null;hostLastSeen=0;
+  safeSet(NAME_KEY,name);savePlayerName();setLandingStatus('正在连接房间 '+code+' …');
+  $('joinBtn').disabled=true;$('joinBtn').textContent='正在加入…';
+  connect([0,1],()=>{
+    sendHello();
+    NET.joinTimeout=setTimeout(()=>{if(!NET.joined){setLandingStatus('未找到房间，或房主当前不在线。请核对房间码并确认房主页面已开启。');resetJoinButton()}},12000);
+  },err=>{setLandingStatus(err);resetJoinButton()});
+}
+function resetJoinButton(){$('joinBtn').disabled=false;$('joinBtn').innerHTML='加入房间<svg class="icon"><use href="#i-link"/></svg>'}
+function sendHello(){if(NET.role==='guest'&&NET.connected)send({type:'hello',id:NET.myId,name:NET.name})}
+function welcomeGuest(){
+  NET.joined=true;hostLastSeen=Date.now();if(NET.joinTimeout){clearTimeout(NET.joinTimeout);NET.joinTimeout=null}
+  resetJoinButton();savePlayerName();setLandingStatus('');setRoomUrl(NET.room);startGuestTimers();showRoom();
+}
+function restoreHost(save){
+  dropClient();NET.role='host';NET.room=save.room;NET.myId=save.myId;NET.name=save.name;NET.joined=true;NET.brokerIdx=save.brokerIdx||0;NET.lastSeen={};NET.processed=new Set();
+  state=normalizeState(save.state);drawDeck=Array.isArray(save.deck)?save.deck.filter(n=>Number.isInteger(n)&&n>=0&&n<state.groups.length):[];
+  if(state.status==='active'&&drawDeck.length===0)rebuildDeck();
+  state.participants.forEach(p=>{if(!p.host)p.online=false});
+  setRoomUrl(NET.room);showRoom();
+  const order=[NET.brokerIdx,0,1].filter((v,i,a)=>a.indexOf(v)===i);
+  connect(order,()=>{startHostTimers();publishState();toast('已恢复房间与抽签进度')},err=>toast(err));
+}
+function leaveRoom(){
+  if(!NET.room)return;
+  const wasHost=isHost();
+  if(wasHost){send({type:'roomClosed'});clearRetained();safeRemove(HOST_SAVE_KEY)}else{send({type:'leave',id:NET.myId});safeRemove('koshien-draw-player-'+NET.room)}
+  dropClient();NET.role=null;NET.room='';NET.myId='';clearRoomUrl();resetJoinButton();showLanding();
+}
+function handleMessage(raw){
+  let msg;try{msg=JSON.parse(raw)}catch(e){return}if(!msg||typeof msg.type!=='string')return;
+  if(isHost()){
+    if(msg.type==='hello')hostHello(msg);
+    else if(msg.type==='ping')hostPing(msg);
+    else if(msg.type==='draw')hostDraw(msg.id,msg.requestId);
+    else if(msg.type==='leave')hostLeave(msg.id);
+  }else if(NET.role==='guest'){
+    if(msg.to&&msg.to!==NET.myId)return;
+    if(msg.type==='state'){
+      const next=normalizeState(msg.state);if(!next)return;state=next;hostLastSeen=Date.now();if(NET.joined){drawPending=false;clearTimeout(drawTimeout);render()}
+    }else if(msg.type==='welcome'){if(state){const me=state.participants.find(p=>p.id===NET.myId);if(me)me.online=true}welcomeGuest()}
+    else if(msg.type==='reveal'){drawPending=false;clearTimeout(drawTimeout);showReveal(msg)}
+    else if(msg.type==='joinError'||msg.type==='roomLocked'){
+      setLandingStatus(msg.message||'无法加入该房间');dropClient();NET.role=null;resetJoinButton();clearRoomUrl();
+    }else if(msg.type==='roomClosed'){
+      dropClient();NET.role=null;NET.room='';clearRoomUrl();showLanding();setLandingStatus('房主已关闭房间，本轮抽签已结束。');resetJoinButton();
+    }
+  }
+}
+function hostHello(msg){
+  const id=String(msg.id||'').slice(0,40);if(!id||!state)return;
+  const name=cleanName(msg.name);if(!name){send({type:'joinError',to:id,message:'请输入有效昵称'});return}
+  let p=state.participants.find(x=>x.id===id);
+  if(!p){
+    if(state.status!=='waiting'){send({type:'roomLocked',to:id,message:'本轮抽签已经开始，暂时无法加入。请联系房主重新开始一轮。'});return}
+    if(state.participants.length>=60){send({type:'roomLocked',to:id,message:'房间已达到 60 人上限。'});return}
+    if(state.participants.some(x=>x.name.toLowerCase()===name.toLowerCase())){send({type:'joinError',to:id,message:'这个昵称已被使用，请换一个昵称再加入。'});return}
+    p={id,name,host:false,online:true,group:null,skipped:false,drawOrder:0};state.participants.push(p);
+  }else{p.name=name;p.online=true}
+  NET.lastSeen[id]=Date.now();send({type:'welcome',to:id});state.revision++;saveHost();publishState();render();
+}
+function hostPing(msg){
+  const p=state&&state.participants.find(x=>x.id===msg.id);if(!p)return;
+  NET.lastSeen[p.id]=Date.now();if(!p.online){p.online=true;state.revision++;saveHost();publishState();render()}
+}
+function hostLeave(id){
+  if(!state)return;const i=state.participants.findIndex(p=>p.id===id&&!p.host);if(i<0)return;
+  if(state.status==='waiting')state.participants.splice(i,1);else state.participants[i].online=false;
+  delete NET.lastSeen[id];state.revision++;saveHost();publishState();render();
+}
+function buildDeck(){
+  const slots=[];for(let i=0;i<state.participants.length;i++)slots.push(i%state.groups.length);return shuffled(slots);
+}
+function rebuildDeck(){
+  if(!state)return drawDeck=[];
+  const remaining=state.participants.filter(p=>!participantDone(p));
+  const counts=state.groups.map((_,i)=>state.participants.filter(p=>p.group===i).length);
+  const slots=[];
+  remaining.forEach(()=>{let min=Math.min(...counts);const choices=counts.map((n,i)=>n===min?i:-1).filter(i=>i>=0);const pick=choices[randomInt(choices.length)];slots.push(pick);counts[pick]++});
+  drawDeck=shuffled(slots);return drawDeck;
+}
+function advanceTurn(){
+  const next=state.participants.findIndex((p,i)=>i>state.turn&&!participantDone(p));
+  if(next>=0)state.turn=next;else{state.turn=-1;state.status='complete'}
+}
+function hostDraw(id,requestId){
+  if(!isHost()||!state||state.status!=='active'||!id||!requestId)return;
+  if(NET.processed.has(requestId))return;
+  const current=currentParticipant();if(!current||current.id!==id)return;
+  NET.processed.add(requestId);if(NET.processed.size>300)NET.processed=new Set(Array.from(NET.processed).slice(-150));
+  if(!drawDeck.length)rebuildDeck();const group=drawDeck.pop();
+  if(!Number.isInteger(group)||group<0||group>=state.groups.length)return;
+  const no=drawnCount()+1;current.group=group;current.drawOrder=no;current.skipped=false;
+  state.records.push({playerId:id,name:current.name,group,no});advanceTurn();state.revision++;
+  const reveal={type:'reveal',eventId:requestId,no,playerId:id,name:current.name,group};
+  saveHost();send(reveal);publishState();render();showReveal(reveal);
+}
+function requestDraw(){
+  const current=currentParticipant();if(!current||current.id!==NET.myId||drawPending||state.status!=='active')return;
+  if(!NET.connected){toast('网络正在重连，连接恢复后再抽签');return}
+  drawPending=true;const requestId=uid();renderStage();
+  if(isHost())hostDraw(NET.myId,requestId);else{
+    send({type:'draw',id:NET.myId,requestId});
+    drawTimeout=setTimeout(()=>{drawPending=false;renderStage();toast('暂未收到房主响应，请确认房主在线后重试')},10000);
+  }
+}
+function showReveal(data){
+  if(!state||!Number.isInteger(data.group)||!state.groups[data.group])return;
+  clearTimeout(revealTimer);clearTimeout(revealCloseTimer);drawPending=false;
+  const c=COLORS[data.group%COLORS.length];
+  $('revealNumber').textContent='DRAW NO. '+String(data.no||drawnCount()).padStart(2,'0');
+  $('revealName').textContent=cleanName(data.name)||'成员';$('revealGroup').textContent=state.groups[data.group].name;
+  $('revealCard').style.setProperty('--reveal-color',c.color);$('revealCard').style.setProperty('--reveal-soft',c.soft);
+  $('revealCard').classList.remove('revealed');$('revealOverlay').hidden=false;
+  revealTimer=setTimeout(()=>$('revealCard').classList.add('revealed'),900);
+  revealCloseTimer=setTimeout(hideReveal,4300);
+}
+function hideReveal(){clearTimeout(revealTimer);clearTimeout(revealCloseTimer);$('revealOverlay').hidden=true;$('revealCard').classList.remove('revealed')}
+function startDraw(){
+  if(!isHost()||state.status!=='waiting')return;
+  if(state.participants.length<2||state.participants.length<state.groups.length){toast('参与人数不能少于小组数量');return}
+  state.status='active';state.turn=0;state.records=[];state.participants.forEach(p=>{p.group=null;p.skipped=false;p.drawOrder=0});drawDeck=buildDeck();state.revision++;saveHost();publishState();render();
+}
+function shuffleOrder(){
+  if(!isHost()||state.status!=='waiting')return;
+  state.participants=shuffled(state.participants);state.revision++;saveHost();publishState();render();toast('抽签顺序已随机调整');
+}
+function resetRound(){
+  if(!isHost())return;
+  state.status='waiting';state.turn=0;state.records=[];state.participants.forEach(p=>{p.group=null;p.skipped=false;p.drawOrder=0});drawDeck=[];state.revision++;saveHost();publishState();render();hideReveal();toast('已回到集结阶段，可调整名单与顺序');
+}
+function skipTurn(){
+  const p=currentParticipant();if(!isHost()||!p)return;
+  p.skipped=true;advanceTurn();state.revision++;saveHost();publishState();render();toast('已跳过 '+p.name+' 的回合');
+}
+function openConfirm(title,text,action){
+  $('confirmTitle').textContent=title;$('confirmText').textContent=text;confirmAction=action;$('confirmDialog').showModal();
+}
+function refreshResume(){
+  const save=getHostSave();$('resumeCard').hidden=!save;
+  if(save){$('resumeCode').textContent=save.room;$('resumeInfo').textContent=save.state.participants.length+' 位成员 · '+statusName(save.state.status)+' · 已抽 '+save.state.participants.filter(p=>p.group!==null).length+' 人'}
+}
+function openSettings(){
+  if(!state||!isHost())return;$('settingsTitle').value=state.title;$('settingsCount').value=state.groups.length;$('settingsNames').value=state.groups.map(g=>g.name).join('，');$('settingsStatus').textContent='';$('settingsDialog').showModal();
+}
+function saveSettings(event){
+  event.preventDefault();if(!isHost()||state.status!=='waiting')return;
+  const title=$('settingsTitle').value.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,30),count=Number($('settingsCount').value),raw=$('settingsNames').value.trim();
+  if(!title){$('settingsStatus').textContent='请输入活动名称';return}
+  let groups=groupDefaults(count);
+  if(raw){const names=raw.split(/[,，、\n]/).map(s=>s.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,12)).filter(Boolean);if(names.length!==count){$('settingsStatus').textContent='请填写 '+count+' 个小组名称，用逗号分隔';return}groups=names.map(name=>({name}))}
+  if(state.participants.length<count){$('settingsStatus').textContent='当前只有 '+state.participants.length+' 人，无法分为 '+count+' 组';return}
+  state.title=title;state.groups=groups;state.revision++;saveHost();publishState();render();$('settingsDialog').close();toast('房间设置已保存');
+}
+
+$('createForm').addEventListener('submit',e=>{
+  e.preventDefault();const name=cleanName($('hostName').value);if(!name){setLandingStatus('请输入你的昵称');return}createRoom(name,Number($('groupCount').value));
+});
+$('joinForm').addEventListener('submit',e=>{
+  e.preventDefault();const name=cleanName($('joinName').value),code=cleanCode($('joinCode').value);
+  if(!name){setLandingStatus('请输入你的昵称');return}if(!CODE_RE.test(code)){setLandingStatus('请输入正确的 5 位房间码');return}joinRoom(code,name);
+});
+$('joinCode').addEventListener('input',e=>e.target.value=cleanCode(e.target.value));
+$('drawBtn').addEventListener('click',requestDraw);
+$('startBtn').addEventListener('click',startDraw);$('shuffleBtn').addEventListener('click',shuffleOrder);
+$('shareBtn').addEventListener('click',async()=>{
+  const data={title:'学园偶像甲子园 · 分组抽签',text:'加入我们的分组抽签房间 '+NET.room,url:inviteLink()};
+  if(navigator.share){try{await navigator.share(data);return}catch(e){if(e.name==='AbortError')return}}
+  copyWithToast(inviteLink(),'邀请链接已复制，发送给参与伙伴吧');
+});
+$('copyCodeBtn').addEventListener('click',()=>copyWithToast(NET.room,'房间码已复制'));
+$('copyResultBtn').addEventListener('click',()=>copyWithToast(resultText(),'分组结果已复制'));
+$('settingsBtn').addEventListener('click',openSettings);$('settingsForm').addEventListener('submit',saveSettings);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
+$('resetBtn').addEventListener('click',()=>openConfirm('重新抽签？','本轮所有分组结果将被清空，成员名单会保留。',resetRound));
+$('againBtn').addEventListener('click',()=>openConfirm('开始新一轮？','当前分组结果将清空，并返回成员集结阶段。你可以重新排序或调整小组。',resetRound));
+$('skipBtn').addEventListener('click',()=>{const p=currentParticipant();if(p)openConfirm('跳过当前回合？',p.name+' 将被标记为未参与本轮，且不能再次抽签。',skipTurn)});
+$('confirmCancel').addEventListener('click',()=>$('confirmDialog').close());
+$('confirmOk').addEventListener('click',()=>{$('confirmDialog').close();const fn=confirmAction;confirmAction=null;if(fn)fn()});
+$('revealClose').addEventListener('click',hideReveal);
+$('revealOverlay').addEventListener('click',e=>{if(e.target===$('revealOverlay'))hideReveal()});
+$('leaveRoomBtn').addEventListener('click',()=>openConfirm(isHost()?'关闭整个房间？':'退出房间？',isHost()?'所有成员都会被退出，当前房间与抽签结果将无法恢复。':'你的昵称与抽签记录将按房间状态保留或移除。',leaveRoom));
+$('rosterList').addEventListener('click',e=>{const btn=e.target.closest('[data-remove]');if(!btn||!isHost()||state.status!=='waiting')return;const p=state.participants.find(x=>x.id===btn.dataset.remove);if(!p)return;openConfirm('移出成员？','将 '+p.name+' 从参与名单中移除。',()=>{state.participants=state.participants.filter(x=>x.id!==p.id);state.revision++;saveHost();publishState();render()})});
+$('resumeBtn').addEventListener('click',()=>{const save=getHostSave();if(save)restoreHost(save)});
+$('discardResumeBtn').addEventListener('click',()=>{safeRemove(HOST_SAVE_KEY);$('resumeCard').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('revealOverlay').hidden)hideReveal()});
+setInterval(()=>{if(NET.role==='guest'&&NET.joined)renderConnection()},5000);
+window.addEventListener('beforeunload',()=>{if(isHost()&&NET.connected)publishState()});
+(function init(){
+  const name=safeGet(NAME_KEY)||'';$('hostName').value=name;$('joinName').value=name;
+  const query=new URLSearchParams(location.search),code=cleanCode(query.get('room')),save=getHostSave();
+  if(code)$('joinCode').value=code;
+  if(save&&code===save.room){restoreHost(save);return}
+  refreshResume();if(code){setLandingStatus('已填入邀请房间码，输入昵称后即可加入。',true);setTimeout(()=>$('joinName').focus(),100)}
+})();
+</script>
+</body>
+</html>
