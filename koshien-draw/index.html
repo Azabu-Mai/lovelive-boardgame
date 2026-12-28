@@ -483,7 +483,7 @@ const HOST_SAVE_KEY = 'koshien-draw-host-v1';
 const NAME_KEY = 'koshien-draw-name-v1';
 let state = null;
 let drawDeck = [];
-let revealTimer = null, revealResultTimer = null, revealCloseTimer = null, drawTimeout = null;
+let revealTimer = null, revealResultTimer = null, revealCloseTimer = null, drawTimeout = null, startPending = false;
 let confirmAction = null;
 let drawPending = false;
 let hostLastSeen = 0;
@@ -691,15 +691,18 @@ function renderGroups(){
 }
 function resultText(){
   if(!state)return'';
-  const lines=[state.title,'房间码：'+NET.room,''];
+  const lines=[state.title,'房间码：'+NET.room+' · 共 '+state.participants.length+' 个节目',''];
   state.groups.forEach((g,i)=>{
     const members=state.participants.filter(p=>p.group===i).sort((a,b)=>a.drawOrder-b.drawOrder);
-    const campText=state.campMode&&members.some(p=>p.camp)?'（单推 '+members.filter(p=>p.camp==='single').length+' / DD '+members.filter(p=>p.camp==='dd').length+'）':'';
-    lines.push('【'+g.name+'】 '+(members.length?members.map(p=>p.name).join('、'):'暂无节目')+campText);
+    lines.push('【'+g.name+'】 '+(members.length?members.length+' 个节目':'暂无节目'));
+    members.forEach((p,k)=>{
+      lines.push('  '+(k+1)+'. '+p.name);
+      lines.push('     参演：'+((p.members||[]).join('、')||'未填写')+(state.campMode&&p.camp?'｜'+campName(p.camp):''));
+    });
+    lines.push('');
   });
-  const skipped=state.participants.filter(p=>p.skipped);if(skipped.length)lines.push('【未参与】 '+skipped.map(p=>p.name).join('、'));
-  if(state.campMode)lines.push('【阵营】 '+(state.participants.filter(p=>p.camp).map(p=>p.name+'（'+campName(p.camp)+'）').join('、')||'未选择'));
-  const conflicts=currentConflicts();lines.push('','【同成员冲突】'+(conflicts.length?'':' 无'));
+  const skipped=state.participants.filter(p=>p.skipped);if(skipped.length)lines.push('【未参与】 '+skipped.map(p=>p.name).join('、'),'');
+  const conflicts=currentConflicts();lines.push('【同成员冲突】'+(conflicts.length?'':' 无'));
   conflicts.forEach(item=>lines.push(item.a.name+' × '+item.b.name+'（共同成员：'+item.members.join('、')+'）'));
   lines.push('','—— 学园偶像甲子园 · 分组抽签');return lines.join('\n');
 }
@@ -794,6 +797,7 @@ function handleMessage(raw){
     if(msg.type==='state'){
       const next=normalizeState(msg.state);if(!next)return;state=next;hostLastSeen=Date.now();if(NET.joined){drawPending=false;clearTimeout(drawTimeout);render()}
     }else if(msg.type==='welcome'){if(state){const me=state.participants.find(p=>p.id===NET.myId);if(me)me.online=true}welcomeGuest()}
+    else if(msg.type==='revealStart'){drawPending=false;clearTimeout(drawTimeout);showReveal(msg)}
     else if(msg.type==='reveal'){drawPending=false;clearTimeout(drawTimeout);showReveal(msg)}
     else if(msg.type==='joinError'||msg.type==='roomLocked'){
       setLandingStatus(msg.message||'无法加入该房间');dropClient();NET.role=null;resetJoinButton();clearRoomUrl();
@@ -951,11 +955,23 @@ function hostDraw(id,requestId){
   if(NET.processed.has(requestId))return;
   const current=currentParticipant();if(!current||current.id!==id)return;
   NET.processed.add(requestId);if(NET.processed.size>300)NET.processed=new Set(Array.from(NET.processed).slice(-150));
-  if(!drawDeck.length&&!rebuildDeck()){toast('无法根据剩余节目重建分组方案，请重新抽签');return}const group=drawDeck.pop();
-  if(!Number.isInteger(group)||group<0||group>=state.groups.length)return;
-  const no=drawnCount()+1;current.group=group;current.drawOrder=no;current.skipped=false;
-  state.records.push({playerId:id,name:current.name,group,no});advanceTurn();state.revision++;
-  const reveal={type:'reveal',eventId:requestId,no,playerId:id,name:current.name,group};
+  const no=drawnCount()+1;
+  if(!drawDeck.length){
+    const flight={type:'revealStart',eventId:requestId,no,playerId:id,name:current.name};
+    showReveal({...flight,group:null});send(flight);
+    setTimeout(()=>finishDraw(current,requestId,no),80);
+    return;
+  }
+  finishDraw(current,requestId,no);
+}
+function finishDraw(current,requestId,no){
+  if(!isHost()||!state||state.status!=='active'||!current||current.group!==null)return;
+  if(!drawDeck.length&&!rebuildDeck()){hideReveal();toast('无法根据剩余节目重建分组方案，请重新抽签');return}
+  const group=drawDeck.pop();
+  if(!Number.isInteger(group)||group<0||group>=state.groups.length){hideReveal();return}
+  current.group=group;current.drawOrder=no;current.skipped=false;
+  state.records.push({playerId:current.id,name:current.name,group,no});advanceTurn();state.revision++;
+  const reveal={type:'reveal',eventId:requestId,no,playerId:current.id,name:current.name,group};
   saveHost();send(reveal);publishState();render();showReveal(reveal);
 }
 function requestDraw(){
@@ -968,27 +984,44 @@ function requestDraw(){
   }
 }
 function showReveal(data){
-  if(!state||!Number.isInteger(data.group)||!state.groups[data.group])return;
-  clearTimeout(revealTimer);clearTimeout(revealResultTimer);clearTimeout(revealCloseTimer);drawPending=false;
-  const c=COLORS[data.group%COLORS.length],card=$('revealCard');
-  $('revealNumber').textContent='DRAW NO. '+String(data.no||drawnCount()).padStart(2,'0');
-  $('revealName').textContent=cleanName(data.name)||'成员';$('revealGroup').textContent=state.groups[data.group].name;
-  $('revealWait').textContent='棒球飞来中…';
+  if(!state)return;
+  const card=$('revealCard'),hasGroup=Number.isInteger(data.group)&&!!state.groups[data.group];
+  const sameEvent=!$('revealOverlay').hidden&&card.dataset.event&&card.dataset.event===String(data.eventId||'');
+  drawPending=false;
+  if(!sameEvent){
+    clearTimeout(revealTimer);clearTimeout(revealResultTimer);clearTimeout(revealCloseTimer);
+    $('revealNumber').textContent='DRAW NO. '+String(data.no||drawnCount()).padStart(2,'0');
+    $('revealName').textContent=cleanName(data.name)||'成员';
+    $('revealWait').textContent='棒球飞来中…';
+    card.classList.remove('opening','revealed');card.dataset.event=String(data.eventId||'');
+    $('revealOverlay').hidden=false;void $('pitchBall').offsetWidth;
+  }
+  if(hasGroup)applyRevealGroup(data.group);
+}
+function applyRevealGroup(group){
+  if(!state||!Number.isInteger(group)||!state.groups[group])return;
+  const card=$('revealCard'),c=COLORS[group%COLORS.length];
+  $('revealGroup').textContent=state.groups[group].name;
   card.style.setProperty('--reveal-color',c.color);card.style.setProperty('--reveal-soft',c.soft);
-  card.classList.remove('opening','revealed');$('revealOverlay').hidden=false;void $('pitchBall').offsetWidth;
+  card.classList.remove('opening','revealed');
+  clearTimeout(revealTimer);clearTimeout(revealResultTimer);clearTimeout(revealCloseTimer);
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){card.classList.add('opening','revealed');revealCloseTimer=setTimeout(hideReveal,3500);return}
   revealTimer=setTimeout(()=>{card.classList.add('opening');$('revealWait').textContent='开球，分组揭晓'},1450);
   revealResultTimer=setTimeout(()=>card.classList.add('revealed'),2050);
   revealCloseTimer=setTimeout(hideReveal,6100);
 }
-function hideReveal(){clearTimeout(revealTimer);clearTimeout(revealResultTimer);clearTimeout(revealCloseTimer);$('revealOverlay').hidden=true;$('revealCard').classList.remove('opening','revealed')}
+function hideReveal(){clearTimeout(revealTimer);clearTimeout(revealResultTimer);clearTimeout(revealCloseTimer);$('revealOverlay').hidden=true;const card=$('revealCard');card.classList.remove('opening','revealed');delete card.dataset.event}
 function startDraw(){
-  if(!isHost()||state.status!=='waiting')return;
+  if(!isHost()||state.status!=='waiting'||startPending)return;
   if(state.participants.length<2||state.participants.length<state.groups.length){toast('节目数量不能少于小组数量');return}
+  startPending=true;$('startBtn').disabled=true;
   state.participants.forEach(p=>{p.group=null;p.skipped=false;p.drawOrder=0});
-  const deck=buildDeck();
-  if(!deck){toast('暂未找到无冲突方案，请增加小组、调整名单，或在设置中改为「尽量回避」');return}
-  state.status='active';state.turn=0;state.records=[];drawDeck=deck;state.revision++;saveHost();publishState();render();
+  setTimeout(()=>{
+    const deck=buildDeck();
+    startPending=false;
+    if(!deck){$('startBtn').disabled=false;toast('暂未找到无冲突方案，请增加小组、调整名单，或在设置中改为「尽量回避」');return}
+    state.status='active';state.turn=0;state.records=[];drawDeck=deck;state.revision++;saveHost();publishState();render();
+  },80);
 }
 function shuffleOrder(){
   if(!isHost()||state.status!=='waiting')return;
