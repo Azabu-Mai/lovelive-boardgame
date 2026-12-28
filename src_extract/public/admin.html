@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>报批名单管理 · LoveLive! 同人活动</title>
+<style>
+  :root {
+    --pink: #f4699b;
+    --pink-deep: #d1527f;
+    --ink: #3c3550;
+    --muted: #8b8199;
+    --line: #eedbe5;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 600px at 8% -10%, #ffe3ef 0%, transparent 60%),
+      radial-gradient(900px 620px at 102% 0%, #e3eeff 0%, transparent 55%),
+      radial-gradient(900px 700px at 50% 112%, #fff4d9 0%, transparent 60%),
+      #fdf9fb;
+    min-height: 100vh;
+    padding: 46px 18px 70px;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .deco {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(64px);
+    opacity: .5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .deco-a { width: 420px; height: 420px; background: #ffd6e6; top: -140px; left: -120px; }
+  .deco-b { width: 380px; height: 380px; background: #dbe8ff; top: 120px; right: -150px; }
+  .deco-c { width: 360px; height: 360px; background: #fff0c9; bottom: -170px; left: 18%; }
+
+  .shell { width: 100%; max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+  .card {
+    background: rgba(255, 255, 255, .86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, .95);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px -36px rgba(196, 94, 140, .42);
+    position: relative;
+  }
+
+  .page-head { text-align: center; margin-bottom: 26px; }
+  .eyebrow { font-size: 12px; letter-spacing: .22em; color: #e0608f; font-weight: 700; margin: 0 0 10px; }
+  h1 { font-size: clamp(26px, 4vw, 34px); margin: 0 0 10px; letter-spacing: .05em; font-weight: 800; }
+  .lede { margin: 0 auto; max-width: 620px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+
+  .login {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 38px 36px 34px;
+    text-align: center;
+    border-radius: 26px;
+  }
+  .login-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffe3ee, #fff4d9);
+    color: #d1527f;
+  }
+  .login-icon svg { width: 27px; height: 27px; }
+  .login h2 { margin: 0 0 8px; font-size: 20px; }
+  .login > p { margin: 0 0 22px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .login input {
+    width: 100%;
+    height: 50px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: #fffdfe;
+    padding: 0 16px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+    margin-bottom: 14px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .login input:focus { border-color: #f78bb2; box-shadow: 0 0 0 4px rgba(247, 139, 178, .16); }
+  .login button {
+    width: 100%;
+    height: 50px;
+    border: 0;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: .08em;
+    cursor: pointer;
+    background: linear-gradient(100deg, #f4699b 0%, #f88fae 45%, #8fb8ff 100%);
+    box-shadow: 0 14px 28px -14px rgba(230, 90, 140, .65);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .login button:hover:not(:disabled) { transform: translateY(-1px); }
+  .login button:disabled { opacity: .6; cursor: wait; }
+  .login-error { margin: 14px 0 0 !important; color: #c33f68 !important; font-size: 12.5px !important; }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .stats { display: flex; gap: 30px; }
+  .stat b { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s, opacity .2s;
+    border: 1.5px solid transparent;
+  }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(100deg, #f4699b, #f88fae 55%, #8fb8ff);
+    box-shadow: 0 12px 24px -14px rgba(230, 90, 140, .65);
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: .6; cursor: wait; }
+  .btn-ghost { background: #fff; border-color: #f0d8e4; color: #a55a7c; }
+  .btn-ghost:hover { background: #fff7fa; }
+
+  .notice {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    background: linear-gradient(100deg, #fff6f9, #fff9ee);
+    border: 1px solid #ffe2ee;
+    border-radius: 14px;
+    padding: 12px 15px;
+    margin-bottom: 18px;
+  }
+  .notice svg { flex: 0 0 auto; width: 17px; height: 17px; color: #e0608f; margin-top: 2px; }
+  .notice p { margin: 0; font-size: 12.5px; line-height: 1.7; color: #8a6f7f; }
+  .notice strong { color: #c94f7c; }
+
+  .status {
+    margin-bottom: 18px;
+    padding: 11px 15px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .status.error { background: #fff0f3; border: 1px solid #ffd3de; color: #c33f68; }
+  .status.ok { background: #effaf3; border: 1px solid #cdeed9; color: #2f8f5b; }
+
+  .report { margin-bottom: 16px; overflow: hidden; }
+  .report-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 18px 22px;
+    border-bottom: 1px solid #f8e7ef;
+    background: linear-gradient(100deg, #fff9fc, #fffdf8);
+  }
+  .report-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .report-title h3 { margin: 0; font-size: 16px; letter-spacing: .03em; }
+  .badge {
+    background: #fff0f6;
+    color: #c4557f;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 99px;
+  }
+  .report-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #9a91a6; }
+  .report-meta span { white-space: nowrap; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .table-hint { display: none; margin: 0; padding: 8px 18px 0; font-size: 11.5px; color: #a89bb1; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 860px; }
+  th {
+    background: #fff6fa;
+    color: #a34c70;
+    font-weight: 700;
+    padding: 10px 9px;
+    border-bottom: 1px solid #f6dbe6;
+    white-space: nowrap;
+    text-align: center;
+  }
+  td {
+    padding: 9px;
+    border-bottom: 1px solid #f8edf2;
+    text-align: center;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #fffafc; }
+
+  .empty {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .empty svg { width: 42px; height: 42px; color: #e7b9cb; margin-bottom: 12px; }
+
+  .thumb { width: 64px; height: 80px; object-fit: cover; border-radius: 9px; background: #fdf3f8; border: 1px solid #f6e2ec; display: block; margin: 0 auto; }
+  .thumb-missing { width: 64px; height: 80px; border-radius: 9px; background: #fbf5f8; border: 1px dashed #ecd5e1; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 10px; color: #b9a9b4; }
+  .stage-table { min-width: 640px; }
+  .section-gap { margin-top: 26px; }
+  .section-title { font-size: 17px; margin: 0 0 12px; letter-spacing: .04em; }
+  .section-title span { color: var(--muted); font-size: 12.5px; font-weight: 400; margin-left: 8px; letter-spacing: 0; }
+
+  .scope-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 15px 22px; margin-bottom: 16px; }
+  .scope-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #8a6f7f; }
+  .scope-info strong { color: #c4557f; font-size: 15px; }
+  .scope-tag { background: #fff0f6; color: #c4557f; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; }
+  .filter-wrap { display: flex; align-items: center; gap: 9px; font-size: 13px; color: #8a6f7f; }
+  .filter-select {
+    height: 40px;
+    border-radius: 11px;
+    border: 1.5px solid var(--line);
+    background: #fffdfe;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 0 12px;
+    outline: none;
+  }
+  .filter-select:focus { border-color: #f78bb2; }
+  .project-table { min-width: 780px; }
+  .project-table .btn { height: 34px; padding: 0 12px; font-size: 12.5px; }
+  .editor-title { margin: 0; font-size: 15px; }
+  .editor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; margin-top: 14px; }
+  .editor-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #8a6f7f; font-weight: 700; }
+  .editor-grid input {
+    height: 42px;
+    border-radius: 11px;
+    border: 1.5px solid var(--line);
+    background: #fffdfe;
+    padding: 0 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .editor-grid input:focus { border-color: #f78bb2; box-shadow: 0 0 0 4px rgba(247, 139, 178, .16); }
+  .editor-grid input[readonly] { background: #fbf5f8; color: #a89bb1; }
+
+  .page-foot { text-align: center; font-size: 12px; color: #a89bb1; margin-top: 28px; line-height: 1.8; }
+  .page-foot a { color: #b98aa0; text-decoration: none; border-bottom: 1px dotted #d9b6c6; }
+
+  @media (max-width: 640px) {
+    body { padding: 24px 12px calc(50px + env(safe-area-inset-bottom)); }
+    .toolbar { padding: 16px 18px; }
+    .stats { gap: 22px; }
+    .actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { height: 46px; padding: 0 10px; font-size: 13px; }
+    .login { padding: 30px 22px; }
+    .report-head { padding: 15px 16px; }
+    .report-meta { gap: 10px; }
+    .table-hint { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="deco deco-a"></div>
+<div class="deco deco-b"></div>
+<div class="deco deco-c"></div>
+
+<main class="shell">
+  <header class="page-head">
+    <p class="eyebrow">LOVELIVE! 同人活动 · 主办方</p>
+    <h1>报批名单管理</h1>
+    <p class="lede">查看已提交的节目演员信息与舞台证素材，并一键导出名单、证件照片与舞台证图片包。</p>
+  </header>
+
+  <section class="card login" id="loginPanel">
+    <div class="login-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4.5" y="10" width="15" height="10" rx="2.5"></rect>
+        <path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path>
+      </svg>
+    </div>
+    <h2>请输入后台口令</h2>
+    <p>后台包含演员证件信息，仅向主办方开放。</p>
+    <form id="loginForm">
+      <input type="password" id="adminKeyInput" placeholder="后台口令" autocomplete="current-password">
+      <button type="submit" id="loginBtn">进入后台</button>
+    </form>
+    <p class="login-error" id="loginError" hidden></p>
+  </section>
+
+  <section id="dashboard" hidden>
+    <div class="card toolbar">
+      <div class="stats">
+        <div class="stat"><b id="statPrograms">0</b><span>节目</span></div>
+        <div class="stat"><b id="statActors">0</b><span>演员</span></div>
+        <div class="stat"><b id="statLatest">—</b><span>最近提交</span></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="exportBtn">一键导出 Excel</button>
+        <button type="button" class="btn btn-ghost" id="exportPhotosBtn">导出证件照片 Word</button>
+        <button type="button" class="btn btn-ghost" id="refreshBtn">刷新</button>
+        <button type="button" class="btn btn-ghost" id="logoutBtn">退出</button>
+      </div>
+    </div>
+
+    <div class="card scope-bar" id="scopeBar" hidden>
+      <div class="scope-info" id="scopeInfo"></div>
+      <div class="filter-wrap" id="filterWrap" hidden>
+        <label for="projectFilter">项目筛选</label>
+        <select class="filter-select" id="projectFilter">
+          <option value="">全部项目</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4.5" y="10" width="15" height="10" rx="2.5"></rect>
+        <path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path>
+      </svg>
+      <p><strong>敏感信息提醒：</strong>本页包含演员证件号码，请勿截图外传。证件照片可通过「导出证件照片 Word」按演员逐页导出，请妥善保管导出的文件。</p>
+    </div>
+
+    <div class="status" id="statusBox" hidden></div>
+    <div id="reportList"></div>
+
+    <div class="section-gap">
+      <h2 class="section-title">舞台证信息<span>CN / 节目 / 角色 / 立绘</span></h2>
+      <div class="card toolbar">
+        <div class="stats">
+          <div class="stat"><b id="statStage">0</b><span>舞台证登记</span></div>
+          <div class="stat"><b id="statStageLatest">—</b><span>最近提交</span></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="exportStageBtn">打包下载舞台证素材</button>
+        </div>
+      </div>
+      <div class="status" id="stageStatus" hidden></div>
+      <div id="stageList"></div>
+    </div>
+
+    <div class="section-gap" id="projectsSection" hidden>
+      <h2 class="section-title">项目管理<span>每个项目有独立暗号与后台口令，项目后台只能看到对应项目的数据</span></h2>
+      <div class="card" style="padding: 20px 22px;">
+        <div class="table-wrap">
+          <table class="project-table">
+            <thead>
+              <tr>
+                <th>项目名称</th>
+                <th>项目 ID</th>
+                <th>报批暗号</th>
+                <th>舞台证暗号</th>
+                <th>后台口令</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="projectRows"></tbody>
+          </table>
+        </div>
+        <div id="projectEditor" hidden style="margin-top: 20px; border-top: 1px dashed #f0d8e4; padding-top: 18px;">
+          <h3 class="editor-title" id="projectEditorTitle">新增项目</h3>
+          <div class="editor-grid">
+            <label>项目名称<input id="pName" maxlength="40" placeholder="例如：2026 夏日祭"></label>
+            <label>项目 ID<input id="pId" maxlength="30" placeholder="字母 / 数字 / _ / -"></label>
+            <label>报批暗号<input id="pFormCode" maxlength="30" placeholder="演员报批页使用"></label>
+            <label>舞台证暗号<input id="pStageCode" maxlength="30" placeholder="舞台证登记页使用"></label>
+            <label>后台口令<input id="pAdminKey" maxlength="60" placeholder="项目负责人登录使用"></label>
+          </div>
+          <p class="status error" id="projectError" hidden style="margin-top: 14px;"></p>
+          <div class="actions" style="margin-top: 14px;">
+            <button type="button" class="btn btn-primary" id="saveProjectBtn">保存项目</button>
+            <button type="button" class="btn btn-ghost" id="cancelProjectBtn">取消</button>
+          </div>
+        </div>
+        <div class="actions" style="margin-top: 16px;">
+          <button type="button" class="btn btn-ghost" id="addProjectBtn">+ 新增项目</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="page-foot">
+    登记页：<a href="/report">/report</a> · 舞台证登记页：<a href="/stage">/stage</a> · 后台口令可通过环境变量 <strong>ADMIN_KEY</strong> 修改
+  </p>
+</main>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'll_admin_key';
+  var loginPanel = document.getElementById('loginPanel');
+  var dashboard = document.getElementById('dashboard');
+  var loginForm = document.getElementById('loginForm');
+  var loginBtn = document.getElementById('loginBtn');
+  var keyInput = document.getElementById('adminKeyInput');
+  var loginError = document.getElementById('loginError');
+  var statusBox = document.getElementById('statusBox');
+  var reportList = document.getElementById('reportList');
+  var exportBtn = document.getElementById('exportBtn');
+  var exportPhotosBtn = document.getElementById('exportPhotosBtn');
+  var adminKey = '';
+  var reports = [];
+  var stageReports = [];
+  var stageStatus = document.getElementById('stageStatus');
+  var stageList = document.getElementById('stageList');
+  var exportStageBtn = document.getElementById('exportStageBtn');
+  var thumbUrls = [];
+  var master = false;
+  var projects = [];
+  var currentProjectFilter = '';
+  var scopeBar = document.getElementById('scopeBar');
+  var scopeInfo = document.getElementById('scopeInfo');
+  var filterWrap = document.getElementById('filterWrap');
+  var projectFilter = document.getElementById('projectFilter');
+  var projectsSection = document.getElementById('projectsSection');
+  var projectRows = document.getElementById('projectRows');
+  var projectEditor = document.getElementById('projectEditor');
+  var projectEditorTitle = document.getElementById('projectEditorTitle');
+  var projectError = document.getElementById('projectError');
+  var pName = document.getElementById('pName');
+  var pId = document.getElementById('pId');
+  var pFormCode = document.getElementById('pFormCode');
+  var pStageCode = document.getElementById('pStageCode');
+  var pAdminKey = document.getElementById('pAdminKey');
+  var saveProjectBtn = document.getElementById('saveProjectBtn');
+  var editingProjectId = null;
+
+  function setStageStatus(text, type) {
+    stageStatus.textContent = text;
+    stageStatus.className = 'status ' + (type || '');
+    stageStatus.hidden = !text;
+  }
+
+  function setStatus(text, type) {
+    statusBox.textContent = text;
+    statusBox.className = 'status ' + (type || '');
+    statusBox.hidden = !text;
+  }
+
+  function fmtTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '未知';
+    return d.toLocaleString('zh-CN', { hour12: false });
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function querySuffix() {
+    return master && currentProjectFilter ? '?project=' + encodeURIComponent(currentProjectFilter) : '';
+  }
+
+  async function fetchReports() {
+    var res = await fetch('/api/admin/reports' + querySuffix(), {
+      headers: { 'x-admin-key': adminKey }
+    });
+    if (res.status === 401) throw new Error('AUTH');
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok || !data.ok) throw new Error(data.msg || '读取名单失败');
+    return data;
+  }
+
+  async function fetchStageReports() {
+    var res = await fetch('/api/admin/stage' + querySuffix(), {
+      headers: { 'x-admin-key': adminKey }
+    });
+    if (res.status === 401) throw new Error('AUTH');
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok || !data.ok) throw new Error(data.msg || '读取舞台证信息失败');
+    return data.reports || [];
+  }
+
+  function photoUrl(report) {
+    return '/api/admin/stage/photo?receipt=' + encodeURIComponent(report.receipt) +
+      '&file=' + encodeURIComponent((report.files && report.files.photo) || '');
+  }
+
+  async function fillThumb(img, report) {
+    try {
+      var res = await fetch(photoUrl(report), { headers: { 'x-admin-key': adminKey } });
+      if (!res.ok) throw new Error('PHOTO');
+      var blob = await res.blob();
+      var url = URL.createObjectURL(blob);
+      thumbUrls.push(url);
+      img.src = url;
+    } catch (err) {
+      img.replaceWith(el('div', 'thumb-missing', '缺图'));
+    }
+  }
+
+  /* ------------------------------ 项目与权限 ------------------------------ */
+  function setProjectError(text) {
+    projectError.textContent = text;
+    projectError.hidden = !text;
+  }
+
+  function renderScope(currentProject) {
+    scopeBar.hidden = false;
+    scopeInfo.textContent = '';
+    if (master) {
+      scopeInfo.appendChild(el('span', 'scope-tag', '总后台'));
+      scopeInfo.appendChild(el('span', null, '可查看全部项目的登记数据'));
+      filterWrap.hidden = false;
+    } else {
+      scopeInfo.appendChild(el('span', 'scope-tag', '项目后台'));
+      scopeInfo.appendChild(el('span', null, '当前项目：'));
+      scopeInfo.appendChild(el('strong', null, (currentProject && currentProject.name) || '本项目'));
+      filterWrap.hidden = true;
+    }
+  }
+
+  function renderProjectFilter() {
+    projectFilter.textContent = '';
+    var all = document.createElement('option');
+    all.value = '';
+    all.textContent = '全部项目';
+    projectFilter.appendChild(all);
+    projects.forEach(function (project) {
+      var option = document.createElement('option');
+      option.value = project.id;
+      option.textContent = project.name;
+      projectFilter.appendChild(option);
+    });
+    var exists = projects.some(function (project) { return project.id === currentProjectFilter; });
+    if (!exists) currentProjectFilter = '';
+    projectFilter.value = currentProjectFilter;
+  }
+
+  function renderProjectRows() {
+    projectRows.textContent = '';
+    if (!master) return;
+    if (!projects.length) {
+      var emptyRow = el('tr');
+      var emptyCell = el('td', null, '还没有项目');
+      emptyCell.colSpan = 6;
+      emptyRow.appendChild(emptyCell);
+      projectRows.appendChild(emptyRow);
+      return;
+    }
+    projects.forEach(function (project) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, project.name));
+      tr.appendChild(el('td', null, project.id));
+      tr.appendChild(el('td', null, project.formCode));
+      tr.appendChild(el('td', null, project.stageCode));
+      tr.appendChild(el('td', null, project.adminKey));
+      var actions = el('td');
+      var editBtn = el('button', 'btn btn-ghost', '编辑');
+      editBtn.type = 'button';
+      editBtn.addEventListener('click', function () { openProjectEditor(project); });
+      actions.appendChild(editBtn);
+      var deleteBtn = el('button', 'btn btn-ghost', '删除');
+      deleteBtn.type = 'button';
+      deleteBtn.style.marginLeft = '6px';
+      deleteBtn.addEventListener('click', function () { deleteProject(project); });
+      actions.appendChild(deleteBtn);
+      tr.appendChild(actions);
+      projectRows.appendChild(tr);
+    });
+  }
+
+  function applySession(data) {
+    master = !!data.master;
+    projects = Array.isArray(data.projects) ? data.projects : [];
+    renderScope(data.currentProject);
+    renderProjectFilter();
+    renderProjectRows();
+    projectsSection.hidden = !master;
+  }
+
+  function openProjectEditor(project) {
+    editingProjectId = project ? project.id : null;
+    projectEditorTitle.textContent = project ? '编辑项目' : '新增项目';
+    pName.value = project ? project.name : '';
+    pId.value = project ? project.id : '';
+    pId.readOnly = !!project;
+    pFormCode.value = project ? project.formCode : '';
+    pStageCode.value = project ? project.stageCode : '';
+    pAdminKey.value = project ? project.adminKey : '';
+    setProjectError('');
+    projectEditor.hidden = false;
+    pName.focus();
+  }
+
+  function projectSnapshot() {
+    return projects.map(function (project) {
+      return {
+        id: project.id,
+        name: project.name,
+        formCode: project.formCode,
+        stageCode: project.stageCode,
+        adminKey: project.adminKey
+      };
+    });
+  }
+
+  async function saveProjectList(list, successMessage) {
+    var res = await fetch('/api/admin/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+      body: JSON.stringify({ projects: list })
+    });
+    if (res.status === 401) throw new Error('AUTH');
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok || !data.ok) throw new Error(data.msg || '保存项目失败');
+    projects = data.projects || [];
+    renderProjectFilter();
+    renderProjectRows();
+    setStatus(successMessage, 'ok');
+    await loadDashboard();
+  }
+
+  async function saveProjectFromForm() {
+    var name = pName.value.trim();
+    var id = pId.value.trim();
+    var formCode = pFormCode.value.trim();
+    var stageCode = pStageCode.value.trim();
+    var key = pAdminKey.value.trim();
+    if (!name || !id || !formCode || !stageCode || !key) {
+      setProjectError('项目名称、项目 ID、报批暗号、舞台证暗号、后台口令都不能为空');
+      return;
+    }
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+      setProjectError('项目 ID 只能包含字母、数字、下划线或短横线');
+      return;
+    }
+    var list = projectSnapshot();
+    var payload = { id: id, name: name, formCode: formCode, stageCode: stageCode, adminKey: key };
+    if (editingProjectId) {
+      var index = list.findIndex(function (project) { return project.id === editingProjectId; });
+      if (index >= 0) list[index] = payload;
+      else list.push(payload);
+    } else {
+      list.push(payload);
+    }
+    saveProjectBtn.disabled = true;
+    saveProjectBtn.textContent = '保存中…';
+    setProjectError('');
+    try {
+      await saveProjectList(list, '项目配置已保存。');
+      editingProjectId = null;
+      projectEditor.hidden = true;
+    } catch (err) {
+      if (err.message === 'AUTH') {
+        showLogin('口令已失效，请重新输入。');
+        return;
+      }
+      setProjectError(err.message || '保存项目失败，请稍后重试。');
+    } finally {
+      saveProjectBtn.disabled = false;
+      saveProjectBtn.textContent = '保存项目';
+    }
+  }
+
+  async function deleteProject(project) {
+    if (!confirm('确定删除项目「' + project.name + '」吗？\n历史登记数据不会被删除，删除后仅总后台可查看。')) return;
+    var list = projectSnapshot().filter(function (item) { return item.id !== project.id; });
+    if (!list.length) {
+      setStatus('至少需要保留一个项目，请先新增其他项目。', 'error');
+      return;
+    }
+    try {
+      await saveProjectList(list, '项目「' + project.name + '」已删除。');
+      if (editingProjectId === project.id) {
+        editingProjectId = null;
+        projectEditor.hidden = true;
+      }
+    } catch (err) {
+      if (err.message === 'AUTH') {
+        showLogin('口令已失效，请重新输入。');
+        return;
+      }
+      setStatus(err.message || '删除项目失败，请稍后重试。', 'error');
+    }
+  }
+
+  function renderStage() {
+    thumbUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+    thumbUrls = [];
+    stageList.innerHTML = '';
+
+    document.getElementById('statStage').textContent = String(stageReports.length);
+    document.getElementById('statStageLatest').textContent = stageReports.length ? fmtTime(stageReports[0].submittedAt) : '—';
+
+    if (!stageReports.length) {
+      var empty = el('div', 'card empty');
+      empty.appendChild(el('div', null, '还没有收到舞台证信息，等表演者提交后会显示在这里。'));
+      stageList.appendChild(empty);
+      return;
+    }
+
+    var card = el('article', 'card report');
+    var head = el('div', 'report-head');
+    var titleBox = el('div', 'report-title');
+    titleBox.appendChild(el('h3', null, '舞台证素材'));
+    titleBox.appendChild(el('span', 'badge', stageReports.length + ' 条'));
+    head.appendChild(titleBox);
+    card.appendChild(head);
+    card.appendChild(el('p', 'table-hint', '左右滑动查看完整表格'));
+
+    var wrap = el('div', 'table-wrap');
+    var table = el('table', 'stage-table');
+    var thead = el('thead');
+    var headRow = el('tr');
+    var stageColumns = ['预览', 'CN', '节目名称', '角色'];
+    if (master) stageColumns.push('项目');
+    stageColumns.push('提交时间');
+    stageColumns.forEach(function (text) {
+      headRow.appendChild(el('th', null, text));
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = el('tbody');
+    stageReports.forEach(function (report) {
+      var tr = el('tr');
+      var previewCell = el('td');
+      var img = el('img', 'thumb');
+      img.alt = (report.cn || '') + ' - ' + (report.character || '');
+      previewCell.appendChild(img);
+      fillThumb(img, report);
+      tr.appendChild(previewCell);
+      tr.appendChild(el('td', null, report.cn || ''));
+      tr.appendChild(el('td', null, report.program || ''));
+      tr.appendChild(el('td', null, report.character || ''));
+      if (master) tr.appendChild(el('td', null, report.projectName || ''));
+      tr.appendChild(el('td', null, fmtTime(report.submittedAt)));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    card.appendChild(wrap);
+    stageList.appendChild(card);
+  }
+
+  async function loadStage() {
+    setStageStatus('正在读取舞台证信息…', '');
+    try {
+      stageReports = await fetchStageReports();
+      renderStage();
+      setStageStatus(stageReports.length ? '已加载 ' + stageReports.length + ' 条舞台证信息。' : '', 'ok');
+    } catch (err) {
+      if (err.message === 'AUTH') {
+        showLogin('口令已失效，请重新输入。');
+        return;
+      }
+      setStageStatus(err.message || '读取舞台证信息失败，请稍后重试。', 'error');
+    }
+  }
+
+  function formatValidity(actor) {
+    if (actor.validStart && actor.validEnd) {
+      return actor.validStart + ' 至 ' + actor.validEnd;
+    }
+    return actor.validPeriod || '';
+  }
+
+  function renderReports() {
+    var actorTotal = reports.reduce(function (sum, r) { return sum + r.actors.length; }, 0);
+    document.getElementById('statPrograms').textContent = String(reports.length);
+    document.getElementById('statActors').textContent = String(actorTotal);
+    document.getElementById('statLatest').textContent = reports.length ? fmtTime(reports[0].submittedAt) : '—';
+
+    reportList.innerHTML = '';
+
+    if (!reports.length) {
+      var empty = el('div', 'card empty');
+      empty.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="3" y="4" width="18" height="16" rx="2.5"></rect>' +
+        '<path d="M7 9h10M7 13h6"></path></svg>';
+      empty.appendChild(el('div', null, '还没有收到登记，等演员提交后会显示在这里。'));
+      reportList.appendChild(empty);
+      return;
+    }
+
+    reports.forEach(function (report) {
+      var card = el('article', 'card report');
+
+      var head = el('div', 'report-head');
+      var titleBox = el('div', 'report-title');
+      titleBox.appendChild(el('h3', null, report.song || '未命名节目'));
+      titleBox.appendChild(el('span', 'badge', report.receipt || ''));
+      if (master && report.projectName) {
+        titleBox.appendChild(el('span', 'badge', report.projectName));
+      }
+      head.appendChild(titleBox);
+
+      var meta = el('div', 'report-meta');
+      meta.appendChild(el('span', null, '提交时间：' + fmtTime(report.submittedAt)));
+      meta.appendChild(el('span', null, report.actors.length + ' 位演员'));
+      head.appendChild(meta);
+      card.appendChild(head);
+      card.appendChild(el('p', 'table-hint', '左右滑动查看完整表格'));
+
+      var wrap = el('div', 'table-wrap');
+      var table = el('table');
+      var thead = el('thead');
+      var headRow = el('tr');
+      ['序号', '名字', '职务', '性别', '证件类型', '证件号', '出生日期', '身份证件有效期'].forEach(function (text) {
+        headRow.appendChild(el('th', null, text));
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      var tbody = el('tbody');
+      report.actors.forEach(function (actor, i) {
+        var tr = el('tr');
+        [
+          String(i + 1),
+          actor.name || '',
+          '演员',
+          actor.gender || '',
+          actor.idType || '',
+          actor.idNumber || '',
+          actor.birthDate || '',
+          formatValidity(actor)
+        ].forEach(function (value) {
+          tr.appendChild(el('td', null, value));
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      card.appendChild(wrap);
+      reportList.appendChild(card);
+    });
+  }
+
+  async function loadDashboard() {
+    setStatus('正在读取名单…', '');
+    try {
+      var data = await fetchReports();
+      master = !!data.master;
+      projects = Array.isArray(data.projects) ? data.projects : [];
+      reports = data.reports || [];
+      applySession(data);
+      renderReports();
+      setStatus(reports.length ? '已加载 ' + reports.length + ' 个节目的登记信息。' : '', 'ok');
+    } catch (err) {
+      if (err.message === 'AUTH') {
+        sessionStorage.removeItem(STORAGE_KEY);
+        showLogin('口令已失效，请重新输入。');
+        return;
+      }
+      setStatus(err.message || '读取失败，请稍后重试。', 'error');
+    }
+    await loadStage();
+  }
+
+  function showLogin(message) {
+    dashboard.hidden = true;
+    loginPanel.hidden = false;
+    adminKey = '';
+    master = false;
+    projects = [];
+    currentProjectFilter = '';
+    editingProjectId = null;
+    projectEditor.hidden = true;
+    scopeBar.hidden = true;
+    projectsSection.hidden = true;
+    setProjectError('');
+    loginBtn.disabled = false;
+    loginBtn.textContent = '进入后台';
+    if (message) {
+      loginError.textContent = message;
+      loginError.hidden = false;
+    }
+    keyInput.focus();
+  }
+
+  function showDashboard() {
+    loginPanel.hidden = true;
+    dashboard.hidden = false;
+    loginError.hidden = true;
+  }
+
+  loginForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    loginError.hidden = true;
+    var key = keyInput.value.trim();
+    if (!key) {
+      loginError.textContent = '请输入后台口令';
+      loginError.hidden = false;
+      return;
+    }
+    adminKey = key;
+    master = false;
+    projects = [];
+    currentProjectFilter = '';
+    loginBtn.disabled = true;
+    loginBtn.textContent = '验证中…';
+    try {
+      var data = await fetchReports();
+      master = !!data.master;
+      projects = Array.isArray(data.projects) ? data.projects : [];
+      reports = data.reports || [];
+      sessionStorage.setItem(STORAGE_KEY, key);
+      keyInput.value = '';
+      showDashboard();
+      applySession(data);
+      renderReports();
+      setStatus(reports.length ? '已加载 ' + reports.length + ' 个节目的登记信息。' : '', 'ok');
+      await loadStage();
+    } catch (err) {
+      if (err.message === 'AUTH') {
+        loginError.textContent = '口令不正确，请重新输入';
+      } else {
+        loginError.textContent = err.message || '无法连接服务器';
+      }
+      loginError.hidden = false;
+      adminKey = '';
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = '进入后台';
+    }
+  });
+
+  async function downloadExport(url, fallbackName) {
+    var res = await fetch(url, { headers: { 'x-admin-key': adminKey } });
+    if (res.status === 401) throw new Error('AUTH');
+    if (!res.ok) {
+      var data = await res.json().catch(function () { return {}; });
+      throw new Error(data.msg || '导出失败');
+    }
+    var blob = await res.blob();
+    var disposition = res.headers.get('Content-Disposition') || '';
+    var nameMatch = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+    var fileName = nameMatch ? decodeURIComponent(nameMatch[1]) : fallbackName;
+
+    var urlObj = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = urlObj;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(urlObj); }, 4000);
+  }
+
+  exportBtn.addEventListener('click', async function () {
+    if (!adminKey) return;
+    exportBtn.disabled = true;
+    exportBtn.textContent = '正在导出…';
+    setStatus('', '');
+    try {
+      await downloadExport('/api/admin/export' + querySuffix(), '参演演员名单.xlsx');
+      setStatus('已导出 ' + reports.length + ' 个节目、' +
+        reports.reduce(function (sum, r) { return sum + r.actors.length; }, 0) + ' 位演员的名单。', 'ok');
+    } catch (err) {
+      if (err.message === 'AUTH') {
+        showLogin('口令已失效，请重新输入。');
+      } else {
+        setStatus(err.message || '导出失败，请稍后重试。', 'error');
+      }
+    } finally {
+      exportBtn.disabled = false;
+      exportBtn.textContent = '一键导出 Excel';
+    }
+  });
+
+  exportPhotosBtn.addEventListener('click', async function () {
+    if (!adminKey) return;
+    exportPhotosBtn.disabled = true;
+    exportPhotosBtn.textContent = '正在导出…';
+    setStatus('', '');
+    try {
+      await downloadExport('/api/admin/export-photos' + querySuffix(), '身份证照片.docx');
+      setStatus('证件照片 Word 已导出，每位演员一页，请妥善保管。', 'ok');
+    } catch (err) {
+      if (err.message === 'AUTH') {
+        showLogin('口令已失效，请重新输入。');
+      } else {
+        setStatus(err.message || '导出失败，请稍后重试。', 'error');
+      }
+    } finally {
+      exportPhotosBtn.disabled = false;
+      exportPhotosBtn.textContent = '导出证件照片 Word';
+    }
+  });
+
+  exportStageBtn.addEventListener('click', async function () {
+    if (!adminKey) return;
+    exportStageBtn.disabled = true;
+    exportStageBtn.textContent = '正在打包…';
+    setStageStatus('', '');
+    try {
+      await downloadExport('/api/admin/stage/export' + querySuffix(), '舞台证素材.zip');
+      setStageStatus('已打包 ' + stageReports.length + ' 条舞台证素材（图片 + 汇总 CSV）。', 'ok');
+    } catch (err) {
+      if (err.message === 'AUTH') {
+        showLogin('口令已失效，请重新输入。');
+      } else {
+        setStageStatus(err.message || '导出失败，请稍后重试。', 'error');
+      }
+    } finally {
+      exportStageBtn.disabled = false;
+      exportStageBtn.textContent = '打包下载舞台证素材';
+    }
+  });
+
+  projectFilter.addEventListener('change', function () {
+    currentProjectFilter = projectFilter.value;
+    loadDashboard();
+  });
+
+  document.getElementById('addProjectBtn').addEventListener('click', function () {
+    openProjectEditor(null);
+  });
+
+  document.getElementById('cancelProjectBtn').addEventListener('click', function () {
+    editingProjectId = null;
+    projectEditor.hidden = true;
+    setProjectError('');
+  });
+
+  saveProjectBtn.addEventListener('click', saveProjectFromForm);
+
+  document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+
+  document.getElementById('logoutBtn').addEventListener('click', function () {
+    sessionStorage.removeItem(STORAGE_KEY);
+    reports = [];
+    stageReports = [];
+    reportList.innerHTML = '';
+    stageList.innerHTML = '';
+    setStageStatus('', '');
+    keyInput.value = '';
+    showLogin();
+  });
+
+  var saved = sessionStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    adminKey = saved;
+    showDashboard();
+    loadDashboard();
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>

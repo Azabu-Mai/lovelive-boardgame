@@ -1,0 +1,64 @@
+LoveLive 活动报批登记项目
+========================
+
+一、线上地址
+登记页：https://37oooi8oxt49keyv6pj.traesite.cn/report
+舞台证登记页：https://37oooi8oxt49keyv6pj.traesite.cn/stage
+后台：  https://37oooi8oxt49keyv6pj.traesite.cn/admin
+填写暗号、后台口令：见聊天记录或密码管理器（出于安全考虑，未写入本压缩包）
+
+二、项目结构
+server.js                  Node.js 服务入口
+public/report.html         演员登记页
+public/stage.html          舞台证信息登记页（CN / 节目 / 角色 / 立绘）
+public/admin.html          主办方后台
+cards/                     卡面资源（页面装饰图）
+package.json / package-lock.json
+
+三、云端存储
+数据保存在 Supabase Storage 的私有存储桶 reports 中，
+节目报批按提交编号分目录保存；舞台证信息保存在 stage/<提交编号>/ 下。
+本地 reports、stage-reports 目录（含真实证件照片与立绘）没有打包，避免信息随压缩包外传。
+
+四、本机运行
+1. 安装 Node.js 20 或更高版本
+2. 在本目录执行：npm install
+3. 执行：npm start
+4. 浏览器打开：http://localhost:3000/report
+
+五、部署时需要的环境变量
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+SUPABASE_BUCKET=reports
+ADMIN_KEY=总后台口令（同时是默认项目的后台口令）
+FORM_CODE=默认项目的演员报批暗号
+STAGE_CODE=默认项目的舞台证暗号（默认 stage2026）
+PROJECT_NAME=默认项目名称（可选）
+PROJECTS=多项目 JSON 配置（可选，优先级低于后台在线配置）
+
+密钥和口令请从 Supabase 控制台或聊天记录中获取，不要写进代码。
+
+六、多项目管理（单站点多活动）
+1. 用总后台口令登录 /admin，可以看到全部项目的数据，页面底部有「项目管理」。
+2. 每个项目包含：项目名称、项目 ID、报批暗号、舞台证暗号、项目后台口令。
+3. 项目负责人用自己的「项目后台口令」登录 /admin，只能看到本项目暗号提交的报批与舞台证数据，
+   导出的 Excel、证件照 Word、舞台证素材 Zip 也只包含本项目内容。
+4. 项目配置保存在 Supabase Storage 的 config/projects.json；若该文件不存在，
+   首次会用 ADMIN_KEY + FORM_CODE + STAGE_CODE 生成一个默认项目。
+5. 修改项目暗号或口令后立即生效（最长 60 秒缓存）。删除项目不会删除已提交数据，
+   删除后这些数据仅总后台可见。
+6. 升级前提交的历史数据没有项目标记，会自动归属到项目列表中的第一个项目。
+7. 项目 ID 只能包含字母、数字、下划线或短横线；各项目的暗号与后台口令不能重复。
+
+七、部署信息
+站点 ID：37oooi8oxt49keyv6pj
+访问域名：37oooi8oxt49keyv6pj.traesite.cn
+最近成功部署 ID：dep_6b1a5eff7af586c55b3b9ef1（支持单站点多项目）
+当前为公网 HTTPS、所有人可访问。
+
+八、安全提醒
+1. 不要把 Supabase service_role 密钥提交到 GitHub 或发到群里。
+2. 总后台口令只给总负责人；项目后台口令只给对应项目负责人。
+   填写暗号可以发 QQ 群；舞台证暗号建议只发给表演者。
+3. 项目后台口令保存在 config/projects.json 中，请勿把该文件内容外传。
+4. 活动结束后建议在 Supabase 后台轮换 service_role 密钥。

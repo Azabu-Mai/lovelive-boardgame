@@ -1,0 +1,17 @@
+{
+  "name": "lovelive-report",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LoveLive! 同人活动演员报批登记系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.105.0",
+    "archiver": "^8.0.0",
+    "docx": "^9.16.2",
+    "exceljs": "^4.4.0",
+    "image-size": "^1.2.1"
+  }
+}

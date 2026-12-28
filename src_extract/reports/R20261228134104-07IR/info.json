@@ -1,0 +1,23 @@
+{
+  "receipt": "R20261228134104-07IR",
+  "song": "测试曲目",
+  "submittedAt": "2026-12-28T05:41:04.796Z",
+  "projectId": "lovelive",
+  "projectName": "LoveLive! 同人活动",
+  "actors": [
+    {
+      "name": "张三",
+      "role": "演员",
+      "gender": "女",
+      "idType": "居民身份证",
+      "idNumber": "110101199001011234",
+      "birthDate": "1990-01-01",
+      "validStart": "2020-01-01",
+      "validEnd": "2030-01-01",
+      "files": {
+        "front": "actor-1-front.png",
+        "back": "actor-1-back.png"
+      }
+    }
+  ]
+}
