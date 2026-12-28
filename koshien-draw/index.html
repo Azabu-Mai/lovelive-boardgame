@@ -408,7 +408,7 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 50px}
             <button class="danger-btn" id="resetBtn">重新抽签</button>
           </div>
           <div class="host-controls" id="hostCompleteControls" hidden>
-            <button class="secondary-btn" id="copyResultBtn"><svg class="icon"><use href="#i-copy"/></svg>复制分组结果</button>
+            <button class="secondary-btn" id="copyResultBtn"><svg class="icon"><use href="#i-copy"/></svg>复制对阵表</button>
             <button class="primary-btn" id="againBtn"><svg class="icon"><use href="#i-shuffle"/></svg>再来一轮</button>
           </div>
         </div>
@@ -691,20 +691,58 @@ function renderGroups(){
 }
 function resultText(){
   if(!state)return'';
-  const lines=[state.title,'房间码：'+NET.room+' · 共 '+state.participants.length+' 个节目',''];
-  state.groups.forEach((g,i)=>{
-    const members=state.participants.filter(p=>p.group===i).sort((a,b)=>a.drawOrder-b.drawOrder);
-    lines.push('【'+g.name+'】 '+(members.length?members.length+' 个节目':'暂无节目'));
-    members.forEach((p,k)=>{
-      lines.push('  '+(k+1)+'. '+p.name);
-      lines.push('     参演：'+((p.members||[]).join('、')||'未填写')+(state.campMode&&p.camp?'｜'+campName(p.camp):''));
-    });
-    lines.push('');
-  });
-  const skipped=state.participants.filter(p=>p.skipped);if(skipped.length)lines.push('【未参与】 '+skipped.map(p=>p.name).join('、'),'');
-  const conflicts=currentConflicts();lines.push('【同成员冲突】'+(conflicts.length?'':' 无'));
+  const rows=resultRows();
+  const lines=[state.title,'房间码：'+NET.room+' · 共 '+state.participants.length+' 个节目','',rows.head.join('\t')];
+  rows.rows.forEach(row=>lines.push(row.join('\t')));
+  const conflicts=currentConflicts();
+  lines.push('','同成员冲突：'+(conflicts.length?'':'无'));
   conflicts.forEach(item=>lines.push(item.a.name+' × '+item.b.name+'（共同成员：'+item.members.join('、')+'）'));
   lines.push('','—— 学园偶像甲子园 · 分组抽签');return lines.join('\n');
+}
+function resultRows(){
+  const head=['小组','序号','节目','参演成员'];
+  if(state.campMode)head.push('阵营');
+  const rows=[];
+  state.groups.forEach((g,i)=>{
+    const members=state.participants.filter(p=>p.group===i).sort((a,b)=>a.drawOrder-b.drawOrder);
+    if(!members.length){rows.push(state.campMode?[g.name,'—','暂无节目','—','—']:[g.name,'—','暂无节目','—']);return}
+    members.forEach((p,k)=>rows.push(rowOf(g.name,String(k+1),p)));
+  });
+  state.participants.filter(p=>p.skipped).forEach(p=>rows.push(rowOf('未参与','—',p)));
+  return {head,rows};
+  function rowOf(group,index,p){
+    const row=[group,index,p.name,(p.members||[]).join('、')||'未填写'];
+    if(state.campMode)row.push(campName(p.camp));
+    return row;
+  }
+}
+function resultHtml(){
+  const {head,rows}=resultRows();
+  const th=head.map(h=>'<th style="background:#f2f4f8;text-align:left">'+esc(h)+'</th>').join('');
+  const body=rows.map(row=>'<tr>'+row.map((cell,i)=>'<td'+(i===0?' style="font-weight:700"':'')+'>'+esc(cell)+'</td>').join('')+'</tr>').join('');
+  return '<div><p style="font-weight:700;margin:0 0 4px">'+esc(state.title)+'</p>'+
+    '<p style="color:#666;margin:0 0 8px">房间码：'+esc(NET.room)+' · 共 '+state.participants.length+' 个节目</p>'+
+    '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:13px;font-family:sans-serif">'+
+    '<thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+function copyRich(html,text){
+  const item=window.ClipboardItem?new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})}):null;
+  if(navigator.clipboard&&window.isSecureContext&&item)return navigator.clipboard.write([item]).then(()=>true);
+  const box=document.createElement('div');
+  box.contentEditable='true';box.innerHTML=html;box.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(box);
+  const range=document.createRange();range.selectNodeContents(box);
+  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}
+  sel.removeAllRanges();box.remove();
+  return Promise.resolve(ok);
+}
+function copyResult(){
+  const text=resultText();
+  copyRich(resultHtml(),text).then(ok=>{
+    if(ok){toast('对阵表已复制，可直接粘贴成表格');return}
+    copyWithToast(text,'对阵表已复制为纯文本');
+  }).catch(()=>copyWithToast(text,'对阵表已复制为纯文本'));
 }
 
 function send(msg){
@@ -1079,7 +1117,7 @@ $('shareBtn').addEventListener('click',async()=>{
   copyWithToast(inviteLink(),'邀请链接已复制，发送给各节目代表吧');
 });
 $('copyCodeBtn').addEventListener('click',()=>copyWithToast(NET.room,'房间码已复制'));
-$('copyResultBtn').addEventListener('click',()=>copyWithToast(resultText(),'分组结果已复制'));
+$('copyResultBtn').addEventListener('click',copyResult);
 $('settingsBtn').addEventListener('click',openSettings);$('settingsForm').addEventListener('submit',saveSettings);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
 $('resetBtn').addEventListener('click',()=>openConfirm('重新抽签？','本轮所有分组结果将被清空，节目与参演名单会保留。',resetRound));
