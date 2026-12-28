@@ -75,14 +75,30 @@ function ensureBucket() {
   if (!USE_CLOUD_STORAGE) return Promise.resolve();
   if (!bucketReady) {
     bucketReady = supabase.storage.createBucket(SUPABASE_BUCKET, { public: false })
-      .then(() => undefined)
-      .catch((err) => {
-        const msg = String((err && err.message) || err);
+      // createBucket 返回 { data, error }，鉴权/服务端错误不会 reject，必须显式判断
+      .then(({ error }) => {
+        if (!error) return;
+        const msg = String(error.message || error);
         if (/already exists|duplicate|409/i.test(msg)) return;
+        throw error;
+      })
+      .catch((err) => {
+        // 失败结果不缓存，下一次请求重新尝试，避免一次抖动导致进程内永久失败
+        bucketReady = null;
         throw err;
       });
   }
   return bucketReady;
+}
+
+// 只输出状态码与原因，不打印密钥
+function storageErrorSummary(err) {
+  if (!err) return '未知错误';
+  const status = Number((err && (err.statusCode || err.status)) || 0);
+  const cause = err.originalError && err.originalError.cause;
+  const detail = String((err && err.message) || err);
+  const code = cause && cause.code ? `（${cause.code}）` : '';
+  return (status ? `HTTP ${status} ` : '') + detail + code;
 }
 
 function contentTypeOf(ext) {
@@ -91,11 +107,23 @@ function contentTypeOf(ext) {
   return 'image/jpeg';
 }
 
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// 上传失败时退避重试一次，网络抖动或存储短暂 5xx 不再直接判定为保存失败
 async function uploadCloudFile(filePath, buffer, contentType) {
-  const { error } = await supabase.storage
-    .from(SUPABASE_BUCKET)
-    .upload(filePath, buffer, { contentType, upsert: true });
-  if (error) throw error;
+  let lastError = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    if (attempt > 1) await wait(600);
+    const { error } = await supabase.storage
+      .from(SUPABASE_BUCKET)
+      .upload(filePath, buffer, { contentType, upsert: true });
+    if (!error) return;
+    lastError = error;
+    console.error(`[存储] 上传失败（第 ${attempt} 次）${filePath}：${storageErrorSummary(error)}`);
+  }
+  throw lastError;
 }
 
 const REPORT_BODY_LIMIT = 24 * 1024 * 1024;
@@ -1190,6 +1218,40 @@ const server = http.createServer((req, res) => {
   sendFile(res, file, 'no-cache');
 });
 
+function storageHost() {
+  try {
+    return new URL(SUPABASE_URL).host;
+  } catch (err) {
+    return SUPABASE_URL || '未配置';
+  }
+}
+
+// 启动自检：确认云端存储是否真的可写，并给出可执行的排查方向（不打印任何密钥）
+async function storageSelfCheck() {
+  if (!USE_CLOUD_STORAGE) {
+    console.log('  ➜ 存储自检:  本地目录模式（未配置 SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY）');
+    return;
+  }
+  try {
+    await ensureBucket();
+    const { error } = await supabase.storage.from(SUPABASE_BUCKET).list('', { limit: 1 });
+    if (error) throw error;
+    console.log(`  ➜ 存储自检:  云端存储可用（${storageHost()} / 桶 ${SUPABASE_BUCKET}）`);
+  } catch (err) {
+    const status = Number((err && (err.statusCode || err.status)) || 0);
+    console.error(`  ➜ 存储自检:  云端存储不可用 —— ${storageErrorSummary(err)}`);
+    console.error(`     地址: ${storageHost()} / 桶 ${SUPABASE_BUCKET}`);
+    if (status === 401 || status === 403) {
+      console.error('     排查: SERVICE_ROLE_KEY 是否失效或被轮换、是否误填 anon key、桶权限是否被改');
+    } else if (status === 404) {
+      console.error('     排查: 桶不存在或已被删除、SUPABASE_URL 是否指向了错误的项目');
+    } else {
+      console.error('     排查: Supabase 项目是否暂停/欠费，或部署环境无法访问外网');
+    }
+    console.error('     注意: 存储未恢复时，提交与后台都会失败；恢复后无需重启，下一次请求会自动重试');
+  }
+}
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log('');
   console.log('  ✨ LoveLive! 活动报批登记已启动');
@@ -1200,9 +1262,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('  ➜ 舞台证暗号: ' + STAGE_CODE + (process.env.STAGE_CODE ? '' : '（默认暗号，可用 STAGE_CODE 环境变量修改）'));
   console.log('  ➜ 后台口令:  ' + ADMIN_KEY + (process.env.ADMIN_KEY ? '' : '（默认口令，建议用 ADMIN_KEY 环境变量修改）'));
   console.log('  ➜ 数据存储:  ' + (USE_CLOUD_STORAGE ? 'Supabase 云端存储' : '本地 reports 目录'));
-  if (USE_CLOUD_STORAGE) {
-    ensureBucket().catch((err) => console.error('[存储] Supabase 存储桶初始化失败:', err.message || err));
-  }
+  storageSelfCheck();
   getProjects().then((projects) => {
     console.log('  ➜ 项目数量:  ' + projects.length);
     projects.forEach((p) => console.log(`     · ${p.name}（报批暗号 ${p.formCode} / 舞台证暗号 ${p.stageCode}）`));
