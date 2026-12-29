@@ -104,9 +104,16 @@
     user-select:none;line-height:1;
   }
   .tile.xs{width:15px;height:21px;font-size:9px;border-radius:2px;border-bottom-width:1px;}
+  .tile.xxs{width:12px;height:16px;font-size:8px;border-radius:2px;border-bottom-width:1px;}
   .tile.sm{width:22px;height:30px;font-size:11px;border-radius:3px;}
   .tile.md{width:29px;height:40px;font-size:14px;}
   .tile.lg{width:40px;height:56px;font-size:19px;border-radius:5px;}
+  .tile.back.drawn{box-shadow:0 0 0 2px rgba(232,200,122,.85);}
+  /* 摸切：整张牌横过来（外框保持旋转后的占位，不挤动排版） */
+  .rot{display:flex;align-items:center;justify-content:center;}
+  .rot>.tile{transform:rotate(90deg);}
+  .rot.sm{width:30px;height:22px;}
+  .rot.xs{width:21px;height:15px;}
   .tile.back{
     background:linear-gradient(160deg,var(--tile-back-1),var(--tile-back-2));
     border-color:#0d3a29;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
@@ -122,8 +129,13 @@
   .tile.dim{opacity:.55;}
 
   .row{display:flex;gap:3px;}
-  .backs{display:flex;gap:2px;}
-  .backs.vert{display:grid;grid-template-columns:repeat(2,15px);gap:2px;}
+  .backs{display:flex;gap:2px;align-items:center;}
+  .backs.vert{flex-direction:column;}
+  .hgap{flex:0 0 7px;width:7px;}
+  .vgap{flex:0 0 7px;height:7px;}
+  .seat-body{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;}
+  .seat-body.horiz{flex-direction:row;align-items:center;gap:6px;}
+  .seat-body.horiz.rev{flex-direction:row-reverse;}
   .river{display:grid;grid-template-columns:repeat(6,auto);gap:3px;justify-content:center;}
   .river.vert{grid-template-columns:repeat(3,auto);}
   .melds{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
@@ -297,17 +309,27 @@
     if (onClick) { el.classList.add('clickable'); el.onclick = onClick; }
     return el;
   }
-  function backEl(size){
+  function backEl(size, extra){
     const el = document.createElement('div');
-    el.className = 'tile ' + size + ' back';
+    el.className = 'tile ' + size + ' back' + (extra ? ' ' + extra : '');
     return el;
   }
   function riverEl(river, vertical, lastIdx){
     const box = document.createElement('div');
     box.className = 'river' + (vertical ? ' vert' : '');
+    const size = vertical ? 'xs' : 'sm';
     river.forEach((d, i) => {
-      const extra = (i === lastIdx ? 'last ' : '') + (d.riichi ? 'drawn' : '') + (d.called ? ' dim' : '');
-      box.appendChild(tileEl(d.tile, vertical ? 'xs' : 'sm', extra));
+      const extra = (i === lastIdx ? 'last ' : '') + (d.riichi ? 'drawn ' : '') + (d.called ? 'dim' : '');
+      const t = tileEl(d.tile, size, extra);
+      if (d.tsumogiri) {
+        // 摸切横放，和手切一眼能分开
+        const wrap = document.createElement('div');
+        wrap.className = 'rot ' + size;
+        wrap.appendChild(t);
+        box.appendChild(wrap);
+      } else {
+        box.appendChild(t);
+      }
     });
     return box;
   }
@@ -336,6 +358,45 @@
   }
 
   let ws = null, seat = 0, view = null, riichiMode = false, connected = false;
+
+  /* ---------- 预览模式：?demo=1 用假数据渲染整桌，方便调 UI ---------- */
+  function demoView(){
+    const mkRiver = (arr) => arr.map(([t, tsumogiri, riichi]) => ({ tile: t, tsumogiri: !!tsumogiri, riichi: !!riichi, called: false }));
+    const hand = [1,2,3,4,5,6, 11,12,13, 24,25, 27,27];
+    const drawn = 26;
+    return {
+      phase: 'discard', gameOver: false, turn: 0, decisionTick: 1,
+      round: { wind:0, windName:'東', number:1, label:'東1局', honba:0, riichiSticks:1, dealer:0, junme:3, wallRemaining:52, totalRounds:1 },
+      doraIndicators: [4, 22],
+      you: {
+        seat: 0, hand: hand.concat([drawn]), drawn, melds: [],
+        river: mkRiver([[0,false],[8,true],[17,false]]),
+        score: 25000, riichi: false, doubleRiichi: false, ippatsu: false, furiten: false, menzen: true,
+        legal: [{ type:'discard', tile: drawn }],
+      },
+      players: [
+        { seat:0, handCount:14, melds:[], score:25000, riichi:false, ippatsu:false, dealer:true, wind:'東',
+          river: mkRiver([[0,false],[8,true],[17,false]]) },
+        { seat:1, handCount:13, melds:[], score:26800, riichi:false, ippatsu:false, dealer:false, wind:'南',
+          river: mkRiver([[9,true],[10,false],[19,true],[20,false],[28,false],[29,true]]) },
+        { seat:2, handCount:10, melds:[{ type:'pon', kind:31, tiles:[31,31,31], from:1 }], score:23500, riichi:true, ippatsu:false, dealer:false, wind:'西',
+          river: mkRiver([[27,false],[30,true],[2,true],[14,false]]) },
+        { seat:3, handCount:13, melds:[], score:24700, riichi:false, ippatsu:false, dealer:false, wind:'北',
+          river: mkRiver([[33,true],[21,false],[22,true]]) },
+      ],
+      lastDiscard: { seat: 0, tile: 17, tsumogiri: false, riichi: false },
+      call: null,
+      result: null,
+    };
+  }
+
+  function enableDemo(){
+    seat = 0;
+    $('joinOverlay').classList.add('hidden');
+    $('tRoom').textContent = 'demo';
+    view = demoView();
+    render();
+  }
 
   /* ---------- 连接 ---------- */
   function join(){
@@ -436,21 +497,36 @@
       const box = $(slot.id);
       const p = view.players[slot.s];
       const vertical = slot.id === 'seatL' || slot.id === 'seatR';
+      const rev = slot.id === 'seatR';
       box.innerHTML = '';
       box.classList.toggle('active', view.turn === slot.s && view.phase === 'discard');
       box.appendChild(plateEl(p, slot.self, view));
 
+      const body = document.createElement('div');
+      body.className = 'seat-body' + (vertical ? ' horiz' : '') + (rev ? ' rev' : '');
+
       if (!slot.self) {
+        // 手牌：13 张整排 + 摸到的那张空一格单独等
+        const waiting = view.phase === 'discard' && view.turn === slot.s;
+        const back = vertical ? 'xxs' : 'xs';
         const backs = document.createElement('div');
         backs.className = 'backs' + (vertical ? ' vert' : '');
-        for (let i = 0; i < p.handCount; i++) backs.appendChild(backEl('xs'));
-        box.appendChild(backs);
+        const split = waiting ? p.handCount - 1 : p.handCount;
+        for (let i = 0; i < split; i++) backs.appendChild(backEl(back));
+        if (waiting) {
+          const gap = document.createElement('div');
+          gap.className = vertical ? 'vgap' : 'hgap';
+          backs.appendChild(gap);
+          backs.appendChild(backEl(back, 'drawn'));
+        }
+        body.appendChild(backs);
       }
-      if (p.melds && p.melds.length) box.appendChild(meldsEl(p.melds, 'xs'));
+      if (p.melds && p.melds.length) body.appendChild(meldsEl(p.melds, vertical ? 'xxs' : 'xs'));
 
       const lastIdx = (view.lastDiscard && view.lastDiscard.seat === slot.s)
         ? p.river.length - 1 : -1;
-      box.appendChild(riverEl(p.river, vertical, lastIdx));
+      body.appendChild(riverEl(p.river, vertical, lastIdx));
+      box.appendChild(body);
     }
 
     renderSelfHand();
@@ -612,6 +688,8 @@
   $('joinBtn').onclick = join;
   $('nameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
   $('logBtn').onclick = () => $('logPanel').classList.toggle('hidden');
+
+  if (new URLSearchParams(location.search).get('demo')) enableDemo();
 })();
 </script>
 </body>
