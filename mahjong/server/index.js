@@ -75,9 +75,9 @@ function createServer(opts = {}) {
   return {
     server,
     rooms,
-    listen(port = 0) {
+    listen(port = 0, host = process.env.HOST || '0.0.0.0') {
       return new Promise((resolve) => {
-        server.listen(port, '127.0.0.1', () => resolve(server.address().port));
+        server.listen(port, host, () => resolve(server.address().port));
       });
     },
     close() {
@@ -92,8 +92,15 @@ if (require.main === module) {
   const port = Number(process.env.PORT || 8080);
   const app = createServer();
   app.listen(port).then((p) => {
-    console.log(`日麻服务已启动: http://127.0.0.1:${p}`);
-    console.log(`WebSocket: ws://127.0.0.1:${p}/ws?room=lobby&name=你的昵称`);
+    console.log(`日麻服务已启动，监听 0.0.0.0:${p}`);
+    console.log(`  本机访问: http://127.0.0.1:${p}`);
+    const os = require('os');
+    for (const list of Object.values(os.networkInterfaces())) {
+      for (const it of list || []) {
+        if (it.family === 'IPv4' && !it.internal) console.log(`  内网访问: http://${it.address}:${p}`);
+      }
+    }
+    console.log(`  WebSocket: ws://<host>:${p}/ws?room=lobby&name=昵称`);
   });
 }
 
