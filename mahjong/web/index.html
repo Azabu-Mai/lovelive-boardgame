@@ -744,17 +744,17 @@
       main = tiles.slice(0, i).concat(tiles.slice(i + 1));
       tail = drawn;
     }
-    const draw = (t) => {
+    const draw = (t, isTail) => {
       const can = riichiMode ? riichiTiles.has(t) : discardable.has(t);
-      const extra = (t === drawn ? 'drawn ' : '') + (riichiMode && riichiTiles.has(t) ? 'pick ' : '');
-      hand.appendChild(tileEl(t, 'lg', extra, can ? () => discard(t) : null));
+      const extra = (isTail ? 'drawn ' : '') + (riichiMode && riichiTiles.has(t) ? 'pick ' : '');
+      hand.appendChild(tileEl(t, 'lg', extra, can ? () => discard(t, isTail) : null));
     };
-    for (const t of main) draw(t);
+    for (const t of main) draw(t, false);
     if (tail != null) {
       const gap = document.createElement('div');
       gap.className = 'hgap';
       hand.appendChild(gap);
-      draw(tail);
+      draw(tail, true);
     }
     if (view.you.melds.length) {
       for (const meld of view.you.melds) hand.appendChild(meldEl(meld, seat, 'sm', 24, 33));
@@ -795,16 +795,19 @@
     }
   }
 
-  function discard(tile){
+  function discard(tile, isTail){
     const legal = (view && view.you.legal) || [];
+    let act;
     if (riichiMode) {
-      const act = legal.find(a => a.type === 'discard' && a.tile === tile && a.riichi);
-      if (act) { riichiMode = false; send(act); return; }
-      riichiMode = false; render(); return;
+      act = legal.find(a => a.type === 'discard' && a.tile === tile && a.riichi);
+      riichiMode = false;
+      if (!act) { render(); return; }
+    } else {
+      act = legal.find(a => a.type === 'discard' && a.tile === tile && !a.riichi)
+        || legal.find(a => a.type === 'discard' && a.tile === tile);
     }
-    const act = legal.find(a => a.type === 'discard' && a.tile === tile && !a.riichi)
-      || legal.find(a => a.type === 'discard' && a.tile === tile);
-    if (act) send(act);
+    // 明确告诉服务端这是摸切还是手切（手牌里有同款牌时靠它区分）
+    if (act) send(Object.assign({}, act, { tsumogiri: !!isTail }));
   }
 
   function renderResult(){

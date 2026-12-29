@@ -625,6 +625,109 @@ section('切り上げ満貫');
 }
 
 // ---------------------------------------------------------------------------
+section('摸切与手切');
+{
+  // 摸切：打出刚摸的那张
+  const st = G.createGame({ seed: 'tsumogiri' });
+  rig(st, {
+    turn: 0, discardCount: 0,
+    hands: [m('123m456p789s23s11z'), null, null, null],
+    drawn: [m('5m')[0], null, null, null],
+  });
+  let r = G.applyAction(st, 0, { type: 'discard', tile: m('5m')[0], tsumogiri: true });
+  ok(!r.error, '摸切执行成功', r.error);
+  eq(st.players[0].river[0].tsumogiri, true, '打出刚摸的牌 = 摸切');
+  eq(st.lastDiscard.tsumogiri, true, 'lastDiscard 记录摸切');
+
+  // 手切：打出原有的牌
+  const st2 = G.createGame({ seed: 'tedashi' });
+  rig(st2, {
+    turn: 0, discardCount: 0,
+    hands: [m('123m456p789s23s11z'), null, null, null],
+    drawn: [m('5m')[0], null, null, null],
+  });
+  r = G.applyAction(st2, 0, { type: 'discard', tile: m('1m')[0], tsumogiri: false });
+  ok(!r.error, '手切执行成功', r.error);
+  eq(st2.players[0].river[0].tsumogiri, false, '打出手里的牌 = 手切');
+
+  // 手牌里有同款牌：由客户端显式声明区分
+  const st3 = G.createGame({ seed: 'dup' });
+  rig(st3, {
+    turn: 0, discardCount: 0,
+    hands: [m('55m234p678s111z23s'), null, null, null],
+    drawn: [m('5m')[0], null, null, null],
+  });
+  G.applyAction(st3, 0, { type: 'discard', tile: m('5m')[0], tsumogiri: false });
+  eq(st3.players[0].river[0].tsumogiri, false, '同款牌显式手切 = 手切');
+
+  const st4 = G.createGame({ seed: 'dup2' });
+  rig(st4, {
+    turn: 0, discardCount: 0,
+    hands: [m('55m234p678s111z23s'), null, null, null],
+    drawn: [m('5m')[0], null, null, null],
+  });
+  G.applyAction(st4, 0, { type: 'discard', tile: m('5m')[0], tsumogiri: true });
+  eq(st4.players[0].river[0].tsumogiri, true, '同款牌显式摸切 = 摸切');
+
+  // 声明摸切但打出的不是刚摸的牌 → 仍判手切
+  const st5 = G.createGame({ seed: 'fake' });
+  rig(st5, {
+    turn: 0, discardCount: 0,
+    hands: [m('123m456p789s23s11z'), null, null, null],
+    drawn: [m('5m')[0], null, null, null],
+  });
+  G.applyAction(st5, 0, { type: 'discard', tile: m('1m')[0], tsumogiri: true });
+  eq(st5.players[0].river[0].tsumogiri, false, '谎报摸切时以实际牌为准');
+
+  // 赤宝牌与普通牌同点数不同牌：摸赤5打普通5 → 手切
+  const st6 = G.createGame({ seed: 'red5' });
+  rig(st6, {
+    turn: 0, discardCount: 0,
+    hands: [m('55p234m678s111z23s'), null, null, null],
+    drawn: [35, null, null, null], // 赤5p
+  });
+  G.applyAction(st6, 0, { type: 'discard', tile: m('5p')[0] });
+  eq(st6.players[0].river[0].tsumogiri, false, '摸赤5打普通5 = 手切');
+
+  // 鸣牌后没有摸牌，打出的必为手切
+  const st7 = G.createGame({ seed: 'aftercall' });
+  rig(st7, {
+    turn: 0, discardCount: 3, anyCall: true,
+    hands: [m('123m456p789s23s11z'), null, null, null],
+    drawn: [null, null, null, null],
+  });
+  G.applyAction(st7, 0, { type: 'discard', tile: m('1m')[0] });
+  eq(st7.players[0].river[0].tsumogiri, false, '未摸牌时打出必为手切');
+
+  // 岭上摸牌后打出 → 摸切
+  const st8 = G.createGame({ seed: 'rinshan' });
+  rig(st8, {
+    turn: 0, discardCount: 0,
+    hands: [m('1111m234p678s111z'), null, null, null],
+    drawn: [m('5s')[0], null, null, null],
+  });
+  r = G.applyAction(st8, 0, { type: 'kan', kanType: 'ankan', kind: m('1m')[0] });
+  ok(!r.error, '暗杠执行成功', r.error);
+  ok(st8.players[0].drawn !== null, '杠后岭上摸牌');
+  const rinshan = st8.players[0].drawn;
+  G.applyAction(st8, 0, { type: 'discard', tile: rinshan, tsumogiri: true });
+  const last = st8.players[0].river[st8.players[0].river.length - 1];
+  eq(last.tsumogiri, true, '岭上摸牌打出 = 摸切');
+
+  // 立直宣言摸切：两个标记同时成立
+  const st9 = G.createGame({ seed: 'riichi-tsumogiri' });
+  rig(st9, {
+    turn: 0, discardCount: 0,
+    hands: [m('123m456p789s23s11z'), null, null, null],
+    drawn: [m('4z')[0], null, null, null],
+  });
+  r = G.applyAction(st9, 0, { type: 'discard', tile: m('4z')[0], riichi: true, tsumogiri: true });
+  ok(!r.error, '立直宣言摸切执行成功', r.error);
+  eq(st9.players[0].river[0].tsumogiri, true, '立直宣言牌可同时是摸切');
+  eq(st9.players[0].river[0].riichi, true, '立直宣言标记同时成立');
+}
+
+// ---------------------------------------------------------------------------
 section('多 seed 自对弈不变式');
 {
   const T2 = T;

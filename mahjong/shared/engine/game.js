@@ -421,7 +421,8 @@ function applyAction(state, seat, action) {
     if (state.phase === PHASE.CALL) {
       applyClaim(state, seat, found);
     } else if (found.type === 'discard') {
-      applyDiscard(state, seat, found);
+      // 保留客户端声明的摸切/手切意图（手牌里有同款牌时牌值无法区分）
+      applyDiscard(state, seat, { type: 'discard', tile: found.tile, riichi: found.riichi, tsumogiri: action.tsumogiri });
     } else if (found.type === 'tsumo') {
       doTsumo(state, seat);
     } else if (found.type === 'kyuushu') {
@@ -448,7 +449,12 @@ function applyDiscard(state, seat, action) {
   if (idx < 0) throw new Error('手牌中没有该牌');
   const wasRiichi = p.riichi;
   p.hand.splice(idx, 1);
-  const tsumogiri = p.drawn === tile;
+  // 摸切判定：牌值相同即可视为摸切；手牌里有同款牌时由客户端显式声明（tsumogiri:false = 手切）
+  const isDrawn = p.drawn !== null && p.drawn === tile;
+  let tsumogiri;
+  if (action.tsumogiri === true) tsumogiri = isDrawn;
+  else if (action.tsumogiri === false) tsumogiri = false;
+  else tsumogiri = isDrawn;
   p.drawn = null;
   p.rinshan = false;
 
@@ -752,7 +758,6 @@ function kanProcedure(state, seat) {
 }
 
 function advanceToNext(state) {
-  state.lastDiscard = null;
   state.turn = (state.turn + 1) % 4;
   drawForCurrent(state);
 }
