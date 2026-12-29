@@ -39,17 +39,42 @@ function serve(req, res) {
     res.end('forbidden');
     return;
   }
-  fs.readFile(file, (err, data) => {
-    if (err) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
       res.end('404 Not Found');
       return;
     }
+    const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+    // 支持 Range，音频/视频才能边下边播与拖动进度
+    const range = req.headers.range;
+    const m = range && /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (m) {
+      let start = m[1] ? parseInt(m[1], 10) : 0;
+      let end = m[2] ? parseInt(m[2], 10) : st.size - 1;
+      if (start >= st.size) {
+        res.writeHead(416, { 'content-range': 'bytes */' + st.size });
+        res.end();
+        return;
+      }
+      if (end >= st.size) end = st.size - 1;
+      res.writeHead(206, {
+        'content-type': type,
+        'content-range': 'bytes ' + start + '-' + end + '/' + st.size,
+        'accept-ranges': 'bytes',
+        'content-length': end - start + 1,
+        'cache-control': 'no-cache',
+      });
+      fs.createReadStream(file, { start: start, end: end }).pipe(res);
+      return;
+    }
     res.writeHead(200, {
-      'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+      'content-type': type,
+      'accept-ranges': 'bytes',
+      'content-length': st.size,
       'cache-control': 'no-cache',
     });
-    res.end(data);
+    fs.createReadStream(file).pipe(res);
   });
 }
 

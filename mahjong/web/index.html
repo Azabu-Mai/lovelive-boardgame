@@ -45,6 +45,20 @@ body{
 #topbar .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ade80;margin-right:5px;vertical-align:middle;}
 #topbar .dot.off{background:#f87171;}
 #topbar .room{color:var(--gold-dim);}
+#topbar .tb-right{display:flex;align-items:center;gap:7px;}
+.bgm-btn{
+  appearance:none;padding:0;width:22px;height:22px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border-radius:50%;border:1px solid rgba(230,198,125,.34);
+  background:rgba(0,0,0,.3);color:var(--gold);
+  font-family:inherit;font-size:11px;line-height:1;cursor:pointer;
+  transition:color .15s,border-color .15s;
+}
+.bgm-btn.off{color:var(--sub);border-color:rgba(255,255,255,.16);}
+.bgm-btn.off::after{
+  content:"";position:absolute;left:50%;top:50%;width:15px;height:1px;
+  background:currentColor;transform:translate(-50%,-50%) rotate(-45deg);
+}
 
 /* ---------- 牌桌 ---------- */
 #board{
@@ -587,7 +601,10 @@ body{
 <div id="stage">
   <div id="topbar">
     <div><span class="dot" id="connDot"></span><span id="connText">连接中</span></div>
-    <div class="room" id="roomText">房间 main</div>
+    <div class="tb-right">
+      <button id="bgmBtn" class="bgm-btn" type="button" title="背景音乐">♪</button>
+      <span class="room" id="roomText">房间 main</span>
+    </div>
   </div>
 
   <div id="board">
@@ -630,6 +647,7 @@ body{
   </div>
 </div>
 <div id="toast"></div>
+<audio id="bgm" preload="auto"></audio>
 
 <script>
 (function(){
@@ -1392,6 +1410,66 @@ $('#actions').addEventListener('click', (e) => {
   sendAction(action);
   state.riichiMode = false;
 });
+
+/* ================= 背景音乐 ================= */
+const BGM_TRACKS = [
+  { file: 'assets/bgm/fuyu-no-yokan.mp3', title: '冬がくれた予感' },
+  { file: 'assets/bgm/sakura-saku-kokoro.mp3', title: 'SAKURA-saku KOKORO-saku' },
+  { file: 'assets/bgm/ai-scream.mp3', title: '愛♡スクリ～ム！' }
+];
+const BGM_VOLUME = 0.26;
+const bgm = { i: Math.floor(Math.random() * BGM_TRACKS.length), muted: false, started: false, fails: 0 };
+
+function bgmPlay(i){
+  const el = $('#bgm');
+  bgm.i = ((i % BGM_TRACKS.length) + BGM_TRACKS.length) % BGM_TRACKS.length;
+  el.src = BGM_TRACKS[bgm.i].file;
+  el.volume = bgm.muted ? 0 : BGM_VOLUME;
+  bgm.started = true;
+  const p = el.play();
+  // 未获得交互权限时 play() 会被拒绝，标记为未开始，等下一次交互再试
+  if (p && p.catch) p.catch(() => { bgm.started = false; });
+}
+
+function bgmToggleMute(on){
+  bgm.muted = on === undefined ? !bgm.muted : !!on;
+  $('#bgm').volume = bgm.muted ? 0 : BGM_VOLUME;
+  const btn = $('#bgmBtn');
+  btn.classList.toggle('off', bgm.muted);
+  btn.title = bgm.muted ? '背景音乐：关' : '背景音乐：开';
+  try { localStorage.setItem('mj-bgm', bgm.muted ? '0' : '1'); } catch (e){ /* ignore */ }
+}
+
+$('#bgm').addEventListener('ended', () => bgmPlay(bgm.i + 1));
+$('#bgm').addEventListener('error', () => {
+  // 某首加载失败就跳过，避免一直卡在同一首
+  if (bgm.started && bgm.fails < BGM_TRACKS.length){
+    bgm.fails++;
+    bgmPlay(bgm.i + 1);
+  }
+});
+
+$('#bgmBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!bgm.started){ bgmPlay(bgm.i); return; }
+  bgmToggleMute();
+});
+
+// 浏览器要求用户交互后才能出声：首次点击/按键时起播
+function bgmKick(){
+  if (bgm.started){
+    document.removeEventListener('pointerdown', bgmKick);
+    document.removeEventListener('keydown', bgmKick);
+    return;
+  }
+  bgmPlay(bgm.i);
+}
+document.addEventListener('pointerdown', bgmKick);
+document.addEventListener('keydown', bgmKick);
+
+try {
+  if (localStorage.getItem('mj-bgm') === '0') bgmToggleMute(true);
+} catch (e){ /* ignore */ }
 
 /* ================= 联机 ================= */
 function connect(name, room, char){
