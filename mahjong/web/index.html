@@ -498,6 +498,9 @@ const $ = (s, r) => (r || document).querySelector(s);
 const kindOf = t => (t >= 34 ? RED_BASE[t - 34] : t);
 const isRed = t => t >= 34;
 
+/** 出牌动画时长（?anim=1800 可放慢观察） */
+const FLY_MS = Math.max(120, Math.min(4000, Number(new URLSearchParams(location.search).get('anim')) || 300));
+
 function tileName(t){
   const k = kindOf(t);
   if (k >= 27) return HONOR_NAME[k - 27];
@@ -753,6 +756,7 @@ function animateDiscard(v, snap){
   fly.style.top = src.top + 'px';
   fly.style.width = src.width + 'px';
   fly.style.height = src.height + 'px';
+  fly.style.transitionDuration = FLY_MS + 'ms';
   document.body.appendChild(fly);
 
   requestAnimationFrame(() => {
@@ -766,7 +770,7 @@ function animateDiscard(v, snap){
   setTimeout(() => {
     fly.remove();
     target.style.visibility = '';
-  }, 280);
+  }, FLY_MS + 30);
 }
 
 function renderTopbar(){
