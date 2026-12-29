@@ -118,7 +118,14 @@ body{
 .rt[data-rot="180"] svg{transform:rotate(180deg);}
 .rt.side[data-rot="90"] svg{transform:rotate(90deg);}
 .rt.side[data-rot="-90"] svg{transform:rotate(-90deg);}
-.rt.tsu svg{transform:rotate(90deg) scale(.86);}
+.fly{
+  position:fixed;z-index:55;pointer-events:none;
+  transition:left .26s cubic-bezier(.25,.8,.35,1), top .26s cubic-bezier(.25,.8,.35,1),
+             width .26s cubic-bezier(.25,.8,.35,1), height .26s cubic-bezier(.25,.8,.35,1);
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));
+  will-change:left,top,width,height;
+}
+.fly svg{width:100%;height:100%;display:block;}
 .rt.riichi::after{
   content:"";position:absolute;left:8%;right:8%;bottom:-2px;height:3px;border-radius:2px;
   background:var(--red);box-shadow:0 0 6px rgba(214,75,75,.9);
@@ -622,7 +629,8 @@ const state = {
   joined: false,
   connected: false,
   roomInfo: null,
-  reconnectTimer: null
+  reconnectTimer: null,
+  prevDiscardTotal: null
 };
 
 const POS_BY_REL = ['bottom','right','top','left'];
@@ -645,6 +653,7 @@ function updateScale(){
 function renderAll(){
   const v = state.view;
   if (!v) return;
+  const snap = captureSnap();
   renderTopbar();
   renderCenter(v);
   renderSeats(v);
@@ -653,6 +662,111 @@ function renderAll(){
   renderHand(v);
   renderActions(v);
   renderResult(v);
+  animateDiscard(v, snap);
+}
+
+/**
+ * 记录当前 DOM 位置，用于打牌动画的起点。
+ * 必须在重绘之前调用。
+ */
+function captureSnap(){
+  const hand = [];
+  const nodes = document.querySelectorAll('#hand .htile');
+  for (const el of nodes){
+    hand.push({
+      tile: Number(el.dataset.tile),
+      drawn: el.dataset.drawn === '1',
+      rect: el.getBoundingClientRect(),
+    });
+  }
+  const hb = {};
+  for (const pos of ['top', 'left', 'right']){
+    const box = $('#hbacks-' + pos);
+    if (!box) continue;
+    const drawnEl = box.querySelector('.hb.drawn');
+    hb[pos] = {
+      box: box.getBoundingClientRect(),
+      drawn: drawnEl ? drawnEl.getBoundingClientRect() : null,
+    };
+  }
+  return { hand: hand, hb: hb };
+}
+
+/**
+ * 打牌动画：
+ *  摸切 —— 从「单独摸到的那张」的位置飞出；
+ *  手切 —— 从手牌内部的位置飞出。
+ * 牌河排列本身不做任何区分。
+ */
+function animateDiscard(v, snap){
+  const total = v.players.reduce((n, p) => n + (p.discards || []).length, 0);
+  const d = v.lastDiscard;
+  const prev = state.prevDiscardTotal;
+  state.prevDiscardTotal = total;
+  if (prev === null || prev === undefined) return;
+  if (total <= prev || !d) return;
+
+  const pos = POS_BY_REL[relOf(v.seat, d.seat)];
+  const isMe = d.seat === v.seat;
+  let src = null;
+
+  if (isMe){
+    const cands = snap.hand.filter(x => kindOf(x.tile) === d.tile);
+    if (cands.length){
+      const pick = d.tsumogiri
+        ? (cands.filter(x => x.drawn)[0] || cands[cands.length - 1])
+        : (cands.filter(x => !x.drawn)[0] || cands[0]);
+      src = pick.rect;
+    }
+  } else {
+    const s = snap.hb[pos];
+    if (s){
+      if (d.tsumogiri && s.drawn){
+        src = s.drawn;
+      } else if (s.box && s.box.width > 0){
+        const tw = Math.min(s.box.width, 30);
+        const th = tw * 1.4;
+        src = {
+          left: s.box.left + s.box.width / 2 - tw / 2,
+          top: s.box.top + s.box.height / 2 - th / 2,
+          width: tw,
+          height: th,
+        };
+      }
+    }
+  }
+  if (!src || !src.width) return;
+
+  const river = $('#river-' + pos);
+  if (!river) return;
+  const cells = river.querySelectorAll('.rt');
+  const target = cells[cells.length - 1];
+  if (!target) return;
+  const tr = target.getBoundingClientRect();
+  if (!tr.width) return;
+
+  target.style.visibility = 'hidden';
+  const fly = document.createElement('div');
+  fly.className = 'fly';
+  fly.innerHTML = tileSVG(d.tile);
+  fly.style.left = src.left + 'px';
+  fly.style.top = src.top + 'px';
+  fly.style.width = src.width + 'px';
+  fly.style.height = src.height + 'px';
+  document.body.appendChild(fly);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      fly.style.left = tr.left + 'px';
+      fly.style.top = tr.top + 'px';
+      fly.style.width = tr.width + 'px';
+      fly.style.height = tr.height + 'px';
+    });
+  });
+  setTimeout(() => {
+    fly.remove();
+    target.style.visibility = '';
+  }, 280);
 }
 
 function renderTopbar(){
@@ -755,7 +869,6 @@ function renderRivers(v){
     const cells = (p.discards || []).filter(d => !d.taken).map(d => {
       let cls = 'rt';
       if (isSide) cls += ' side';
-      if (d.tsumogiri) cls += ' tsu';
       if (d.riichi) cls += ' riichi';
       const t = d.tile;
       return '<div class="' + cls + '" data-rot="' + rot + '">' + tileSVG(t) + '</div>';
@@ -958,7 +1071,7 @@ $('#hand').addEventListener('click', (e) => {
   const el = e.target.closest('[data-tile]');
   if (!el || !state.view) return;
   const v = state.view;
-  if (v.phase !== 'discard' || v.turn !== v.seat) return;
+  if (!state.demo && (v.phase !== 'discard' || v.turn !== v.seat)) return;
   const tile = Number(el.dataset.tile);
   const isDrawn = el.dataset.drawn === '1';
   const forbidden = (v.players[v.seat].forbidden || []);
@@ -973,8 +1086,32 @@ $('#hand').addEventListener('click', (e) => {
     state.riichiMode = false;
     return;
   }
+  if (state.demo){ demoDiscard(tile, isDrawn); return; }
   sendAction({ type: 'discard', tile: tile, tsumogiri: isDrawn });
 });
+
+/** 预览模式：本地打一张牌，走同一套飞牌动画 */
+function demoDiscard(tile, isDrawn){
+  const v = state.view;
+  if (!v) return;
+  const me = v.players[v.seat];
+  if (isDrawn){
+    me.drawn = null;
+  } else {
+    const i = me.hand.indexOf(tile);
+    if (i < 0) return;
+    me.hand.splice(i, 1);
+  }
+  if (me.hand.length <= 1){
+    me.hand = demoHand();
+    me.drawn = 5;
+  }
+  me.handCount = me.hand.length + (me.drawn !== null && me.drawn !== undefined ? 1 : 0);
+  me.discards.push({ tile: kindOf(tile), tsumogiri: isDrawn, riichi: false, taken: false });
+  if (me.discards.length > 17) me.discards = me.discards.slice(-17);
+  v.lastDiscard = { seat: v.seat, tile: kindOf(tile), tsumogiri: isDrawn };
+  renderAll();
+}
 
 $('#actions').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-act]');
@@ -1064,6 +1201,10 @@ try {
 } catch (e){ /* ignore */ }
 
 /* ================= 预览模式 ================= */
+function demoHand(){
+  return [0, 1, 2, 4, 9, 10, 13, 18, 19, 22, 27, 31, 33];
+}
+
 function demoView(){
   const mkPlayer = (seat, name, score, discards, melds, extra) => Object.assign({
     seat: seat, name: name, score: score, handCount: 13, hand: null, drawn: null,
@@ -1072,7 +1213,7 @@ function demoView(){
     isDealer: seat === 0, forbidden: []
   }, extra || {});
 
-  const hand = [0, 1, 2, 4, 9, 10, 13, 18, 19, 22, 27, 31, 33];
+  const hand = demoHand();
   const players = [
     mkPlayer(0, '高海千歌', 28500, [
       { tile: 5, tsumogiri: false }, { tile: 14, tsumogiri: true }, { tile: 23, tsumogiri: false },
@@ -1150,14 +1291,33 @@ function startDemo(){
   }
   $('#join').classList.remove('show');
   renderAll();
+  // 演示：三家轮流打牌，摸切/手切交替，便于观察飞牌动画
+  let demoSeat = 1;
+  let demoBusy = false;
   setInterval(() => {
-    // 演示：轻微轮转当前行动者，便于观察高亮
-    if (!state.view || state.view.phase === 'end') return;
-    state.view.turn = (state.view.turn + 1) % 4;
-    state.view.phase = 'discard';
-    renderSeats(state.view);
-    renderHand(state.view);
-  }, 4000);
+    const v = state.view;
+    if (!v || v.phase === 'end' || demoBusy) return;
+    demoBusy = true;
+    const seat = demoSeat;
+    demoSeat = 1 + (seat % 3);
+    const p = v.players[seat];
+    if (p.discards.length >= 17) p.discards = [];
+    const tsumogiri = Math.random() < 0.5;
+    if (tsumogiri){
+      // 先让「摸到的那张」出现在手牌旁
+      p.handCount = p.melds.length ? 11 : 14;
+      renderHandBacks(v);
+    }
+    setTimeout(() => {
+      const tile = (seat * 5 + p.discards.length * 3) % 34;
+      p.discards.push({ tile: tile, tsumogiri: tsumogiri, riichi: false, taken: false });
+      p.handCount = p.melds.length ? 10 : 13;
+      v.lastDiscard = { seat: seat, tile: tile, tsumogiri: tsumogiri };
+      v.turn = seat;
+      renderAll();
+      demoBusy = false;
+    }, 460);
+  }, 2600);
 }
 
 /* ================= 启动 ================= */
