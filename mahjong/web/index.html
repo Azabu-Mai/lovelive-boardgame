@@ -6,38 +6,39 @@
 <title>日麻 · 联机牌桌</title>
 <style>
   :root{
-    --bg:#0b0f14;
-    --felt-1:#1c5c44;
-    --felt-2:#0e3527;
-    --felt-3:#08241a;
-    --panel:rgba(10,18,24,.82);
+    --bg:#070b0e;
+    --felt-1:#1d5a44;
+    --felt-2:#0f3728;
+    --felt-3:#07231a;
+    --panel:rgba(9,16,20,.86);
+    --panel-2:rgba(16,26,32,.92);
     --line:rgba(255,255,255,.10);
     --text:#eef1f5;
-    --muted:#9aa6b2;
+    --muted:#93a0ac;
     --gold:#e8c87a;
     --brand:#9b6bff;
     --danger:#ff6b6b;
     --ok:#5fd08a;
-    --tile-face-1:#fffdf6;
-    --tile-face-2:#e9e3d3;
-    --tile-side:#b8ae94;
+    --tile-face-1:#fffdf7;
+    --tile-face-2:#e9e2d0;
+    --tile-side:#b7ad93;
     --tile-back-1:#2f8362;
-    --tile-back-2:#17513a;
+    --tile-back-2:#155039;
   }
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{
-    margin:0;background:radial-gradient(circle at 50% 0%,#131c26 0%,#080c11 60%);
+    margin:0;background:radial-gradient(circle at 50% 0%,#101820 0%,#060a0e 62%);
     color:var(--text);
     font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
     overflow-x:hidden;
   }
-  #app{max-width:1000px;margin:0 auto;padding:10px 12px 24px;}
+  #app{max-width:1060px;margin:0 auto;padding:10px 12px 26px;}
 
   /* ---------- 顶栏 ---------- */
   .topbar{
     display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-    padding:6px 10px;margin-bottom:8px;border-radius:10px;
+    padding:7px 12px;margin-bottom:8px;border-radius:10px;
     background:var(--panel);border:1px solid var(--line);
     font-size:12px;color:var(--muted);
   }
@@ -52,145 +53,169 @@
 
   /* ---------- 牌桌 ---------- */
   #board{
-    display:grid;
-    grid-template-columns:0.82fr 1.5fr 0.82fr;
-    grid-template-rows:0.92fr 1.08fr 0.9fr auto;
+    position:relative;display:grid;
+    grid-template-columns:132px 1fr 132px;
+    grid-template-rows:150px 1fr 150px auto;
     grid-template-areas:
-      ". top ."
+      "tl top tr"
       "left center right"
-      ". bottom ."
+      "bl bottom br"
       "hand hand hand";
-    column-gap:4px;row-gap:4px;
-    width:min(100%,820px);margin:0 auto;aspect-ratio:1/1;padding:10px 8px;
-    border-radius:20px;
-    background:
-      radial-gradient(circle at 50% 42%, var(--felt-1) 0%, var(--felt-2) 58%, var(--felt-3) 100%);
+    column-gap:4px;row-gap:2px;
+    width:min(100%,860px);margin:0 auto;aspect-ratio:1/1;padding:8px;
+    border-radius:22px;
+    background:radial-gradient(circle at 50% 42%, var(--felt-1) 0%, var(--felt-2) 58%, var(--felt-3) 100%);
     border:1px solid rgba(255,255,255,.07);
-    box-shadow:inset 0 0 80px rgba(0,0,0,.55), 0 24px 60px rgba(0,0,0,.55);
+    box-shadow:inset 0 0 90px rgba(0,0,0,.6), 0 26px 60px rgba(0,0,0,.55);
     overflow:hidden;
   }
 
-  .seat{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:0;}
-  .seat.top{grid-area:top;align-self:end;justify-self:center;}
-  .seat.left{grid-area:left;align-self:center;justify-self:start;align-items:flex-start;}
-  .seat.right{grid-area:right;align-self:center;justify-self:end;align-items:flex-end;}
-  .seat.bottom{grid-area:bottom;align-self:end;justify-self:center;flex-direction:column-reverse;}
+  #board::after{
+    content:"";position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+    width:66%;height:60%;border-radius:20px;
+    border:1px solid rgba(232,200,122,.09);
+    box-shadow:inset 0 0 60px rgba(0,0,0,.18);
+    pointer-events:none;
+  }
 
-  .plate{
-    display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;
-    background:rgba(0,0,0,.42);border:1px solid var(--line);font-size:11px;white-space:nowrap;
+  /* 玩家卡片 */
+  .pc{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:6px 4px;border-radius:12px;
+    background:linear-gradient(180deg,rgba(10,20,24,.82),rgba(8,14,18,.62));
+    border:1px solid var(--line);min-width:0;
   }
-  .plate .wind{
-    display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;
-    border-radius:50%;background:rgba(232,200,122,.16);color:var(--gold);font-weight:700;font-size:11px;
+  .pc.tl{grid-area:tl;} .pc.tr{grid-area:tr;} .pc.bl{grid-area:bl;} .pc.br{grid-area:br;}
+  .pc .avatar{
+    width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:700;color:#0b1a13;
+    background:radial-gradient(circle at 35% 30%,#f4e6c0,#c9a24a);
+    border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.45);
   }
-  .plate .pname{color:var(--text);font-weight:600;}
-  .plate .pscore{color:var(--gold);font-variant-numeric:tabular-nums;}
-  .plate .tag{
-    font-size:10px;padding:0 5px;border-radius:999px;border:1px solid var(--brand);color:#c7adff;
-  }
-  .plate .tag.dealer{border-color:var(--gold);color:var(--gold);}
-  .plate .tag.furiten{border-color:var(--danger);color:var(--danger);}
-  .seat.active .plate{border-color:var(--gold);box-shadow:0 0 0 1px rgba(232,200,122,.5),0 0 18px rgba(232,200,122,.25);}
+  .pc .pname{font-size:11px;color:var(--text);max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pc .pscore{font-size:13px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;}
+  .pc .tags{display:flex;gap:4px;min-height:14px;}
+  .pc .tag{font-size:9px;padding:0 5px;border-radius:99px;border:1px solid var(--brand);color:#c7adff;line-height:14px;}
+  .pc .tag.dealer{border-color:var(--gold);color:var(--gold);}
+  .pc .tag.furiten{border-color:var(--danger);color:var(--danger);}
+  .pc.active{border-color:var(--gold);box-shadow:0 0 0 1px rgba(232,200,122,.55),0 0 22px rgba(232,200,122,.22);}
+  .pc.active .avatar{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(232,200,122,.5);}
+
+  /* 牌区 */
+  .zone{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;gap:6px;}
+  .zone.top{grid-area:top;flex-direction:column;align-self:end;justify-content:flex-end;padding-bottom:2px;}
+  .zone.bottom{grid-area:bottom;align-self:end;justify-content:center;padding-bottom:2px;}
+  .zone.left{grid-area:left;flex-direction:row;justify-self:start;align-items:center;}
+  .zone.right{grid-area:right;flex-direction:row-reverse;justify-self:end;align-items:center;}
+  .zone .stack{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;}
 
   /* 牌 */
   .tile{
-    position:relative;display:inline-flex;align-items:center;justify-content:center;
+    position:relative;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,var(--tile-face-1),var(--tile-face-2));
-    color:#22202a;font-weight:700;border-radius:4px;
     border:1px solid var(--tile-side);
     border-bottom:2px solid var(--tile-side);
-    box-shadow:0 1px 2px rgba(0,0,0,.45);
-    user-select:none;line-height:1;
+    border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.45);
+    user-select:none;overflow:hidden;
   }
-  .tile.xs{width:15px;height:21px;font-size:9px;border-radius:2px;border-bottom-width:1px;}
-  .tile.xxs{width:12px;height:16px;font-size:8px;border-radius:2px;border-bottom-width:1px;}
-  .tile.sm{width:22px;height:30px;font-size:11px;border-radius:3px;}
-  .tile.md{width:29px;height:40px;font-size:14px;}
-  .tile.lg{width:40px;height:56px;font-size:19px;border-radius:5px;}
-  .tile.back.drawn{box-shadow:0 0 0 2px rgba(232,200,122,.85);}
-  /* 摸切：整张牌横过来（外框保持旋转后的占位，不挤动排版） */
-  .rot{display:flex;align-items:center;justify-content:center;}
-  .rot>.tile{transform:rotate(90deg);}
-  .rot.sm{width:30px;height:22px;}
-  .rot.xs{width:21px;height:15px;}
+  .tile svg{width:100%;height:100%;display:block;}
+  .tile.xxs{width:12px;height:17px;border-radius:2px;border-bottom-width:1px;}
+  .tile.xs{width:16px;height:22px;border-radius:2px;border-bottom-width:1px;}
+  .tile.sm{width:24px;height:33px;}
+  .tile.md{width:30px;height:42px;}
+  .tile.lg{width:42px;height:59px;border-radius:5px;}
   .tile.back{
-    background:linear-gradient(160deg,var(--tile-back-1),var(--tile-back-2));
-    border-color:#0d3a29;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+    background:linear-gradient(150deg,var(--tile-back-1),var(--tile-back-2));
+    border-color:#0d3a29;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 1px 2px rgba(0,0,0,.4);
   }
-  .tile.m{color:#b3352e;} .tile.p{color:#1a5fa8;} .tile.s{color:#1f7a44;}
-  .tile.z{color:#2b2b33;} .tile.z.green{color:#1f7a44;} .tile.z.red{color:#c0392b;} .tile.z.white{color:#5b6b7b;}
-  .tile.red5{color:#d2372c;}
+  .tile.back::after{
+    content:"";position:absolute;inset:22%;border:1px solid rgba(255,255,255,.16);border-radius:2px;
+  }
   .tile.clickable{cursor:pointer;transition:transform .1s ease,box-shadow .1s ease;}
-  .tile.clickable:hover{transform:translateY(-7px);box-shadow:0 6px 14px rgba(0,0,0,.45);}
+  .tile.clickable:hover{transform:translateY(-8px);box-shadow:0 8px 16px rgba(0,0,0,.5);}
   .tile.drawn{box-shadow:0 0 0 2px var(--gold),0 2px 8px rgba(0,0,0,.5);}
   .tile.last{box-shadow:0 0 0 2px #ffd76a;}
   .tile.pick{box-shadow:0 0 0 2px var(--brand);}
-  .tile.dim{opacity:.55;}
+  .tile.dim{opacity:.5;}
+  .tile.red5{background:linear-gradient(180deg,#fff7f2,#f3d9cf);}
 
-  .row{display:flex;gap:3px;}
   .backs{display:flex;gap:2px;align-items:center;}
   .backs.vert{flex-direction:column;}
   .hgap{flex:0 0 7px;width:7px;}
   .vgap{flex:0 0 7px;height:7px;}
-  .seat-body{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;}
-  .seat-body.horiz{flex-direction:row;align-items:center;gap:6px;}
-  .seat-body.horiz.rev{flex-direction:row-reverse;}
   .river{display:grid;grid-template-columns:repeat(6,auto);gap:3px;justify-content:center;}
   .river.vert{grid-template-columns:repeat(3,auto);}
-  .melds{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
-  .meld{display:flex;gap:2px;padding:2px;border-radius:5px;background:rgba(0,0,0,.22);}
-  .meld.ankan .tile{background:linear-gradient(160deg,#3d5a4c,#2a4038);border-color:#213a2f;}
+  .melds{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
+  .meld{display:flex;gap:2px;padding:1px;border-radius:4px;background:rgba(0,0,0,.24);}
+  .rot{display:flex;align-items:center;justify-content:center;}
+  .rot>.tile{transform:rotate(90deg);}
+  .rot.sm{width:33px;height:24px;}
+  .rot.xs{width:22px;height:16px;}
 
-  /* 中央 */
+  /* 中央信息盘 */
   .center{
     grid-area:center;align-self:center;justify-self:center;
-    display:flex;flex-direction:column;align-items:center;gap:6px;
-    text-align:center;
+    width:min(88%,340px);aspect-ratio:1/1;max-height:100%;z-index:1;
+    display:grid;grid-template-columns:0.75fr 1.5fr 0.75fr;grid-template-rows:0.75fr 1.5fr 0.75fr;
+    grid-template-areas:
+      ". sc-top ."
+      "sc-left mid sc-right"
+      ". sc-bottom .";
+    padding:6px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(6,14,18,.92),rgba(10,22,18,.88));
+    border:1px solid rgba(232,200,122,.28);
+    box-shadow:inset 0 0 30px rgba(0,0,0,.6),0 8px 24px rgba(0,0,0,.45);
   }
-  .round-chip{
-    font-size:19px;font-weight:800;letter-spacing:.08em;color:#f4ecd8;
-    text-shadow:0 2px 8px rgba(0,0,0,.6);
+  .sc{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold);
+    font-variant-numeric:tabular-nums;font-weight:600;gap:3px;}
+  .sc i{font-style:normal;font-size:10px;opacity:.5;font-weight:700;}
+  .sc.top{grid-area:sc-top;} .sc.bottom{grid-area:sc-bottom;}
+  .sc.left{grid-area:sc-left;} .sc.right{grid-area:sc-right;}
+  .sc.self{color:#fff;}
+  .mid{
+    grid-area:mid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    background:rgba(232,200,122,.08);border:1px solid rgba(232,200,122,.25);border-radius:8px;
   }
-  .meta-row{display:flex;gap:10px;font-size:11px;color:rgba(255,255,255,.72);}
-  .meta-row b{color:var(--gold);}
-  .dora-label{font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.16em;}
-  .wall-chip{
-    font-size:11px;color:rgba(255,255,255,.7);padding:2px 8px;border-radius:999px;
-    background:rgba(0,0,0,.3);border:1px solid var(--line);
-  }
-  .turn-banner{
-    font-size:12px;color:#0d1a14;background:var(--gold);padding:2px 10px;border-radius:999px;
-    font-weight:700;
-  }
+  .mid .round{font-size:15px;font-weight:800;letter-spacing:.06em;color:#f6edda;}
+  .mid .meta{font-size:10px;color:rgba(255,255,255,.66);}
+  .mid .wall{font-size:10px;color:var(--gold);}
+  .mid .dora{display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center;font-size:9px;color:rgba(255,255,255,.55);}
+  .mid .dora .tile{border-radius:2px;}
 
-  /* 自己的手牌 */
-  .selfhand{
+  /* 手牌 */
+  .hand{
     grid-area:hand;display:flex;justify-content:center;align-items:flex-end;
-    gap:3px;padding:2px 10px 4px;
+    gap:2px;padding:4px 6px 2px;min-height:64px;
   }
-  .selfhand .gap{width:12px;}
-  .selfhand .meld{margin-left:8px;}
+  .hand .hgap{flex:0 0 10px;width:10px;}
+  .hand .meld{margin-left:10px;}
+  .hand .tile.lg{border-radius:4px;}
 
-  /* 动作条 */
-  .actionbar{
-    display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
-    margin-top:10px;min-height:38px;
+  /* 动作条（浮在手牌上方右侧） */
+  .actions{
+    position:absolute;right:14px;bottom:calc(64px + 14px);
+    display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:70%;
+    z-index:5;
   }
   .act{
-    padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:var(--text);
-    transition:transform .1s ease,background .1s ease,border-color .1s ease;
+    padding:7px 15px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;
+    background:rgba(10,20,24,.92);border:1px solid rgba(255,255,255,.22);color:var(--text);
+    box-shadow:0 4px 14px rgba(0,0,0,.5);
+    transition:transform .1s ease,border-color .1s ease;
   }
   .act:hover{transform:translateY(-2px);border-color:var(--brand);}
-  .act.hot{background:linear-gradient(180deg,#c9a24a,#9d7a2c);color:#1a1206;border-color:#e8c87a;}
-  .act.ghost{opacity:.85;}
+  .act.hot{background:linear-gradient(180deg,#d8b45c,#a8802c);color:#1a1206;border-color:#f0d79a;}
+  .turn-banner{
+    position:absolute;left:14px;bottom:calc(64px + 16px);
+    font-size:11px;color:#0d1a14;background:var(--gold);padding:2px 12px;border-radius:999px;font-weight:700;
+    box-shadow:0 4px 12px rgba(0,0,0,.4);
+  }
 
   /* 日志 */
   .logpanel{
     margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--panel);
     border:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.75;
-    max-height:150px;overflow:auto;
+    max-height:140px;overflow:auto;
   }
   .logpanel b{color:var(--text);}
   .hidden{display:none !important;}
@@ -198,17 +223,17 @@
   /* 浮层 */
   .overlay{
     position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:rgba(4,8,12,.72);backdrop-filter:blur(3px);z-index:20;padding:20px;
+    background:rgba(3,7,10,.74);backdrop-filter:blur(3px);z-index:20;padding:20px;
   }
   .card{
-    width:min(420px,94vw);background:#121a22;border:1px solid var(--line);
-    border-radius:16px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.6);
+    width:min(420px,94vw);background:#0e161c;border:1px solid var(--line);
+    border-radius:16px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.65);
   }
   .card h2{margin:0 0 4px;font-size:17px;letter-spacing:.04em;}
   .card p{margin:0 0 16px;font-size:12px;color:var(--muted);line-height:1.7;}
   .field{display:flex;gap:8px;margin-bottom:10px;}
   .field input{
-    flex:1;background:#0d141a;border:1px solid var(--line);color:var(--text);
+    flex:1;background:#0a1014;border:1px solid var(--line);color:var(--text);
     border-radius:9px;padding:10px 12px;font-size:13px;outline:none;
   }
   .field input:focus{border-color:var(--brand);}
@@ -219,7 +244,6 @@
   .btn-primary:hover{filter:brightness(1.08);}
   .hint{font-size:11px;color:var(--muted);margin-top:10px;text-align:center;}
 
-  /* 结算 */
   .result-card{width:min(520px,94vw);}
   .result-title{font-size:15px;font-weight:700;color:var(--gold);margin-bottom:8px;}
   .yaku-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
@@ -244,27 +268,34 @@
   </div>
 
   <div id="board">
-    <div class="seat top" id="seatT"></div>
-    <div class="seat left" id="seatL"></div>
-    <div class="seat right" id="seatR"></div>
-    <div class="seat bottom" id="seatB"></div>
+    <div class="pc tl" id="pcTL"></div>
+    <div class="pc tr" id="pcTR"></div>
+    <div class="pc bl" id="pcBL"></div>
+    <div class="pc br" id="pcBR"></div>
+
+    <div class="zone top" id="zTop"></div>
+    <div class="zone left" id="zLeft"></div>
+    <div class="zone right" id="zRight"></div>
+    <div class="zone bottom" id="zBottom"></div>
 
     <div class="center">
-      <div class="round-chip" id="cRound">東1局</div>
-      <div class="meta-row">
-        <span>本场 <b id="cHonba">0</b></span>
-        <span>供托 <b id="cSticks">0</b></span>
+      <div class="sc top" id="scTop">-</div>
+      <div class="sc left" id="scLeft">-</div>
+      <div class="sc right" id="scRight">-</div>
+      <div class="sc bottom self" id="scBottom">-</div>
+      <div class="mid">
+        <div class="round" id="cRound">東1局</div>
+        <div class="meta" id="cMeta">本场 0 · 供托 0</div>
+        <div class="wall" id="cWall">残 0</div>
+        <div class="dora" id="cDora"></div>
       </div>
-      <div class="dora-label">宝 牌</div>
-      <div class="row" id="cDora"></div>
-      <div class="wall-chip" id="cWall">剩余 - 张</div>
-      <div id="cTurn"></div>
     </div>
 
-    <div class="selfhand" id="selfHand"></div>
+    <div class="hand" id="selfHand"></div>
+    <div class="actions" id="actionBar"></div>
+    <div id="cTurn"></div>
   </div>
 
-  <div class="actionbar" id="actionBar"></div>
   <div class="logpanel hidden" id="logPanel"></div>
 </div>
 
@@ -286,26 +317,112 @@
 <script>
 (() => {
   const SUITS = 'mps';
-  const HONORS = ['東','南','西','北','白','發','中'];
   const WIND_TXT = ['東','南','西','北'];
   const RED_BASE = [4, 13, 22];
+  const SERIF = "Songti SC, SimSun, STSong, 'Noto Serif SC', serif";
 
   const kindOf = (t) => (t >= 34 ? RED_BASE[t - 34] : t);
   const isRed = (t) => t >= 34;
   const $ = (id) => document.getElementById(id);
 
-  function faceOf(t){
-    const k = kindOf(t);
-    if (k < 27) return { text: (k % 9 + 1), cls: SUITS[Math.floor(k / 9)] };
-    const idx = k - 27;
-    const cls = idx === 5 ? 'z green' : idx === 6 ? 'z red' : idx === 4 ? 'z white' : 'z';
-    return { text: HONORS[idx], cls };
+  /* ================= 牌面（纯 SVG，参考传统牌面） ================= */
+  const MAN_NUM = ['一','二','三','四','五','六','七','八','九'];
+  const HONOR_CHAR = ['東','南','西','北','白','發','中'];
+  const NAVY = '#22406e', GREEN = '#1f7a44', RED = '#c0392b', INK = '#1b1b22';
+
+  const PIN_LAYOUT = {
+    1: [[30,42,17]],
+    2: [[30,26,9],[30,58,9]],
+    3: [[15,24,9],[30,42,9],[45,60,9]],
+    4: [[18,28,9],[42,28,9],[18,56,9],[42,56,9]],
+    5: [[16,24,8],[44,24,8],[30,42,9],[16,60,8],[44,60,8]],
+    6: [[18,22,8],[42,22,8],[18,42,8],[42,42,8],[18,62,8],[42,62,8]],
+    7: [[16,20,7.5],[30,20,7.5],[44,20,7.5],[16,42,7.5],[30,42,7.5],[44,42,7.5],[30,64,8]],
+    8: [[18,18,7],[42,18,7],[18,34,7],[42,34,7],[18,50,7],[42,50,7],[18,66,7],[42,66,7]],
+    9: [[15,22,7],[30,22,7],[45,22,7],[15,42,7],[30,42,7],[45,42,7],[15,62,7],[30,62,7],[45,62,7]],
+  };
+
+  function pinFace(n, red){
+    if (n === 1) {
+      return `<circle cx="30" cy="42" r="17" fill="none" stroke="${NAVY}" stroke-width="3"/>
+        <circle cx="30" cy="42" r="9" fill="none" stroke="${RED}" stroke-width="3"/>
+        <circle cx="30" cy="42" r="3.4" fill="${NAVY}"/>`;
+    }
+    const pos = PIN_LAYOUT[n];
+    return pos.map(([x,y,r], i) => {
+      let c = NAVY;
+      if (red) c = RED;
+      else if (n === 2) c = i === 0 ? GREEN : NAVY;
+      else if (n === 3) c = i === 1 ? RED : NAVY;
+      else if (n === 4) c = (i === 1 || i === 3) ? GREEN : NAVY;
+      else if (n === 5) c = i === 2 ? RED : NAVY;
+      else if (n === 6) c = i >= 4 ? GREEN : NAVY;
+      else if (n === 7) c = i === 6 ? RED : NAVY;
+      else if (n === 9) c = (i >= 3 && i <= 5) ? GREEN : NAVY;
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>
+        <circle cx="${x}" cy="${y}" r="${r - 3}" fill="#fffdf7" opacity=".92"/>
+        <circle cx="${x}" cy="${y}" r="${Math.max(1.6, r - 5.4)}" fill="${c}"/>`;
+    }).join('');
   }
-  function tileEl(t, size, extra = '', onClick){
-    const f = faceOf(t);
+
+  function stick(cx, cy, h, color){
+    const w = 7;
+    return `<rect x="${cx - w/2}" y="${cy - h/2}" width="${w}" height="${h}" rx="3.2" fill="${color}"/>
+      <rect x="${cx - w/2 - 1.6}" y="${cy - h/2 - 1.4}" width="${w + 3.2}" height="2.8" rx="1.4" fill="${color}"/>
+      <rect x="${cx - w/2 - 1.6}" y="${cy + h/2 - 1.4}" width="${w + 3.2}" height="2.8" rx="1.4" fill="${color}"/>`;
+  }
+
+  const SOU_LAYOUT = {
+    2: [[22,42,56,GREEN],[38,42,56,GREEN]],
+    3: [[22,42,56,GREEN],[30,42,56,RED],[38,42,56,GREEN]],
+    4: [[22,26,32,GREEN],[38,26,32,GREEN],[22,58,32,GREEN],[38,58,32,GREEN]],
+    5: [[18,24,30,GREEN],[42,24,30,GREEN],[30,42,30,RED],[18,60,30,GREEN],[42,60,30,GREEN]],
+    6: [[16,26,32,GREEN],[30,26,32,GREEN],[44,26,32,GREEN],[16,58,32,GREEN],[30,58,32,GREEN],[44,58,32,GREEN]],
+    7: [[30,14,24,RED],[16,44,28,GREEN],[30,44,28,GREEN],[44,44,28,GREEN],[16,70,28,GREEN],[30,70,28,GREEN],[44,70,28,GREEN]],
+    8: [[12,24,28,GREEN],[26,24,28,GREEN],[40,24,28,GREEN],[54,24,28,GREEN],[12,58,28,GREEN],[26,58,28,GREEN],[40,58,28,GREEN],[54,58,28,GREEN]],
+    9: [[16,20,20,GREEN],[30,20,20,GREEN],[44,20,20,GREEN],[16,42,20,GREEN],[30,42,20,RED],[44,42,20,GREEN],[16,64,20,GREEN],[30,64,20,GREEN],[44,64,20,GREEN]],
+  };
+
+  function birdFace(){
+    return `
+      <ellipse cx="31" cy="47" rx="12" ry="15" fill="${GREEN}"/>
+      <circle cx="24" cy="31" r="7.2" fill="${GREEN}"/>
+      <path d="M17.5 29.5 L8 33 L17.8 36.4 Z" fill="${RED}"/>
+      <circle cx="22.4" cy="30" r="1.7" fill="#141414"/>
+      <path d="M38 60 q11 5 6 17 q-9 -2 -12 -13 Z" fill="${GREEN}"/>
+      <path d="M31 40 q10 8 -1 20 q-10 -8 1 -20 Z" fill="#2fa05f"/>
+      <path d="M31 22 q4 -6 9 -4" stroke="${GREEN}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    `;
+  }
+
+  function faceSVG(kind, red){
+    let inner = '';
+    if (kind < 9) {
+      const main = red ? RED : INK;
+      inner = `<text x="30" y="37" font-size="31" text-anchor="middle" font-family="${SERIF}" font-weight="700" fill="${main}">${MAN_NUM[kind]}</text>
+        <text x="30" y="75" font-size="31" text-anchor="middle" font-family="${SERIF}" font-weight="700" fill="${RED}">萬</text>`;
+    } else if (kind < 18) {
+      inner = pinFace(kind - 9 + 1, red);
+    } else if (kind < 27) {
+      const n = kind - 18 + 1;
+      inner = n === 1 ? birdFace() : SOU_LAYOUT[n].map(([x,y,h,c]) => stick(x, y, h, c)).join('');
+    } else {
+      const idx = kind - 27;
+      if (idx === 4) {
+        inner = `<rect x="7" y="7" width="46" height="70" rx="3" fill="none" stroke="#cfc7b3" stroke-width="1.4"/>`;
+      } else {
+        const color = idx === 5 ? GREEN : idx === 6 ? RED : INK;
+        inner = `<text x="30" y="62" font-size="46" text-anchor="middle" font-family="${SERIF}" font-weight="700" fill="${color}">${HONOR_CHAR[idx]}</text>`;
+      }
+    }
+    return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  }
+
+  /* ================= DOM 构造 ================= */
+  function tileEl(t, size, extra, onClick){
     const el = document.createElement('div');
-    el.className = 'tile ' + size + ' ' + f.cls + (isRed(t) ? ' red5' : '') + (extra ? ' ' + extra : '');
-    el.textContent = f.text;
+    el.className = 'tile ' + size + (isRed(t) ? ' red5' : '') + (extra ? ' ' + extra : '');
+    el.innerHTML = faceSVG(kindOf(t), isRed(t));
     if (onClick) { el.classList.add('clickable'); el.onclick = onClick; }
     return el;
   }
@@ -322,7 +439,6 @@
       const extra = (i === lastIdx ? 'last ' : '') + (d.riichi ? 'drawn ' : '') + (d.called ? 'dim' : '');
       const t = tileEl(d.tile, size, extra);
       if (d.tsumogiri) {
-        // 摸切横放，和手切一眼能分开
         const wrap = document.createElement('div');
         wrap.className = 'rot ' + size;
         wrap.appendChild(t);
@@ -338,45 +454,45 @@
     box.className = 'melds';
     for (const m of melds || []) {
       const wrap = document.createElement('div');
-      wrap.className = 'meld' + (m.type === 'ankan' ? ' ankan' : '');
+      wrap.className = 'meld';
       for (const t of m.tiles) wrap.appendChild(tileEl(t, size));
       box.appendChild(wrap);
     }
     return box;
   }
-  function plateEl(p, isSelf, view){
+  function cardEl(p, isSelf){
     const el = document.createElement('div');
-    el.className = 'plate';
-    let html = '<span class="wind">' + p.wind + '</span>'
-      + '<span class="pname">' + (isSelf ? '你' : '玩家' + (p.seat + 1)) + '</span>'
-      + '<span class="pscore">' + p.score + '</span>';
-    if (p.dealer) html += '<span class="tag dealer">親</span>';
-    if (p.riichi) html += '<span class="tag">立直</span>';
-    if (isSelf && view.you.furiten) html += '<span class="tag furiten">振听</span>';
-    el.innerHTML = html;
+    let tags = '';
+    if (p.dealer) tags += '<span class="tag dealer">親</span>';
+    if (p.riichi) tags += '<span class="tag">立直</span>';
+    if (isSelf && view.you.furiten) tags += '<span class="tag furiten">振听</span>';
+    el.innerHTML = `<div class="avatar">${p.wind}</div>
+      <div class="pname">${isSelf ? '你' : '玩家' + (p.seat + 1)}</div>
+      <div class="pscore">${p.score}</div>
+      <div class="tags">${tags}</div>`;
     return el;
   }
 
   let ws = null, seat = 0, view = null, riichiMode = false, connected = false;
 
-  /* ---------- 预览模式：?demo=1 用假数据渲染整桌，方便调 UI ---------- */
+  /* ---------- 预览模式：?demo=1 用假数据渲染整桌 ---------- */
   function demoView(){
     const mkRiver = (arr) => arr.map(([t, tsumogiri, riichi]) => ({ tile: t, tsumogiri: !!tsumogiri, riichi: !!riichi, called: false }));
-    const hand = [1,2,3,4,5,6, 11,12,13, 24,25, 27,27];
-    const drawn = 26;
+    const hand = [0,1,2,3,4,5, 9,10,11, 18,19, 27,27];
+    const drawn = 20;
     return {
       phase: 'discard', gameOver: false, turn: 0, decisionTick: 1,
       round: { wind:0, windName:'東', number:1, label:'東1局', honba:0, riichiSticks:1, dealer:0, junme:3, wallRemaining:52, totalRounds:1 },
-      doraIndicators: [4, 22],
+      doraIndicators: [4, 13],
       you: {
         seat: 0, hand: hand.concat([drawn]), drawn, melds: [],
-        river: mkRiver([[0,false],[8,true],[17,false]]),
+        river: mkRiver([[7,false],[8,true],[17,false]]),
         score: 25000, riichi: false, doubleRiichi: false, ippatsu: false, furiten: false, menzen: true,
         legal: [{ type:'discard', tile: drawn }],
       },
       players: [
         { seat:0, handCount:14, melds:[], score:25000, riichi:false, ippatsu:false, dealer:true, wind:'東',
-          river: mkRiver([[0,false],[8,true],[17,false]]) },
+          river: mkRiver([[7,false],[8,true],[17,false]]) },
         { seat:1, handCount:13, melds:[], score:26800, riichi:false, ippatsu:false, dealer:false, wind:'南',
           river: mkRiver([[9,true],[10,false],[19,true],[20,false],[28,false],[29,true]]) },
         { seat:2, handCount:10, melds:[{ type:'pon', kind:31, tiles:[31,31,31], from:1 }], score:23500, riichi:true, ippatsu:false, dealer:false, wind:'西',
@@ -455,7 +571,7 @@
     if (ev.type === 'gameEnd') log('<b>对局结束</b> ' + ev.scores.join(' / '));
   }
 
-  /* ---------- 渲染 ---------- */
+  /* ================= 渲染 ================= */
   function render(){
     if (!view) return;
     const r = view.round;
@@ -465,12 +581,22 @@
     $('tWall').textContent = r.wallRemaining;
 
     $('cRound').textContent = r.label;
-    $('cHonba').textContent = r.honba;
-    $('cSticks').textContent = r.riichiSticks;
-    $('cWall').textContent = '剩余 ' + r.wallRemaining + ' 张';
+    $('cMeta').textContent = '本场 ' + r.honba + ' · 供托 ' + r.riichiSticks;
+    $('cWall').textContent = '残 ' + r.wallRemaining;
+
+    // 中央四家点数：上=对家 右=下家 下=自己 左=上家
+    const setSc = (id, s) => {
+      const p = view.players[s];
+      $(id).innerHTML = '<i>' + p.wind + '</i>' + p.score;
+    };
+    setSc('scTop', (seat + 2) % 4);
+    setSc('scRight', (seat + 1) % 4);
+    setSc('scBottom', seat);
+    setSc('scLeft', (seat + 3) % 4);
+
     const dora = $('cDora');
     dora.innerHTML = '';
-    for (const d of view.doraIndicators) dora.appendChild(tileEl(d, 'sm'));
+    for (const d of view.doraIndicators) dora.appendChild(tileEl(d, 'xxs'));
 
     const turnBox = $('cTurn');
     turnBox.innerHTML = '';
@@ -486,55 +612,63 @@
       turnBox.appendChild(b);
     }
 
-    // 四家：self / 下家(右) / 对家(上) / 上家(左)
-    const slots = [
-      { id: 'seatB', s: seat, self: true },
-      { id: 'seatR', s: (seat + 1) % 4, self: false },
-      { id: 'seatT', s: (seat + 2) % 4, self: false },
-      { id: 'seatL', s: (seat + 3) % 4, self: false },
+    // 卡片
+    const cards = [
+      ['pcTL', (seat + 3) % 4, false],
+      ['pcTR', (seat + 2) % 4, false],
+      ['pcBL', seat, true],
+      ['pcBR', (seat + 1) % 4, false],
     ];
-    for (const slot of slots) {
-      const box = $(slot.id);
-      const p = view.players[slot.s];
-      const vertical = slot.id === 'seatL' || slot.id === 'seatR';
-      const rev = slot.id === 'seatR';
+    for (const [id, s, isSelf] of cards) {
+      const box = $(id);
+      const p = view.players[s];
       box.innerHTML = '';
-      box.classList.toggle('active', view.turn === slot.s && view.phase === 'discard');
-      box.appendChild(plateEl(p, slot.self, view));
-
-      const body = document.createElement('div');
-      body.className = 'seat-body' + (vertical ? ' horiz' : '') + (rev ? ' rev' : '');
-
-      if (!slot.self) {
-        // 手牌：13 张整排 + 摸到的那张空一格单独等
-        const waiting = view.phase === 'discard' && view.turn === slot.s;
-        const back = vertical ? 'xxs' : 'xs';
-        const backs = document.createElement('div');
-        backs.className = 'backs' + (vertical ? ' vert' : '');
-        const split = waiting ? p.handCount - 1 : p.handCount;
-        for (let i = 0; i < split; i++) backs.appendChild(backEl(back));
-        if (waiting) {
-          const gap = document.createElement('div');
-          gap.className = vertical ? 'vgap' : 'hgap';
-          backs.appendChild(gap);
-          backs.appendChild(backEl(back, 'drawn'));
-        }
-        body.appendChild(backs);
-      }
-      if (p.melds && p.melds.length) body.appendChild(meldsEl(p.melds, vertical ? 'xxs' : 'xs'));
-
-      const lastIdx = (view.lastDiscard && view.lastDiscard.seat === slot.s)
-        ? p.river.length - 1 : -1;
-      body.appendChild(riverEl(p.river, vertical, lastIdx));
-      box.appendChild(body);
+      box.appendChild(cardEl(p, isSelf));
+      box.classList.toggle('active', view.turn === s && view.phase === 'discard');
     }
 
-    renderSelfHand();
+    // 牌区
+    renderZone('zTop', (seat + 2) % 4, 'top');
+    renderZone('zLeft', (seat + 3) % 4, 'left');
+    renderZone('zRight', (seat + 1) % 4, 'right');
+    renderZone('zBottom', seat, 'bottom');
+
+    renderHand();
     renderActions();
     renderResult();
   }
 
-  function renderSelfHand(){
+  function renderZone(id, s, where){
+    const box = $(id);
+    const p = view.players[s];
+    const vertical = where === 'left' || where === 'right';
+    box.innerHTML = '';
+
+    if (where !== 'bottom') {
+      const waiting = view.phase === 'discard' && view.turn === s;
+      const back = vertical ? 'xxs' : 'xs';
+      const backs = document.createElement('div');
+      backs.className = 'backs' + (vertical ? ' vert' : '');
+      const split = waiting ? p.handCount - 1 : p.handCount;
+      for (let i = 0; i < split; i++) backs.appendChild(backEl(back));
+      if (waiting) {
+        const gap = document.createElement('div');
+        gap.className = vertical ? 'vgap' : 'hgap';
+        backs.appendChild(gap);
+        backs.appendChild(backEl(back, 'drawn'));
+      }
+      box.appendChild(backs);
+    }
+
+    const stack = document.createElement('div');
+    stack.className = 'stack';
+    if (p.melds && p.melds.length) stack.appendChild(meldsEl(p.melds, vertical ? 'xxs' : 'xs'));
+    const lastIdx = (view.lastDiscard && view.lastDiscard.seat === s) ? p.river.length - 1 : -1;
+    stack.appendChild(riverEl(p.river, vertical, lastIdx));
+    box.appendChild(stack);
+  }
+
+  function renderHand(){
     const hand = $('selfHand');
     hand.innerHTML = '';
     const legal = view.you.legal || [];
@@ -542,7 +676,6 @@
     const riichiTiles = new Set(legal.filter(a => a.type === 'discard' && a.riichi).map(a => a.tile));
     const tiles = view.you.hand.slice();
     const drawn = view.you.drawn;
-    // 摸到的牌单独放末尾
     let main = tiles, tail = null;
     if (drawn != null && tiles.includes(drawn)) {
       const i = tiles.lastIndexOf(drawn);
@@ -557,19 +690,14 @@
     for (const t of main) draw(t);
     if (tail != null) {
       const gap = document.createElement('div');
-      gap.className = 'gap';
+      gap.className = 'hgap';
       hand.appendChild(gap);
       draw(tail);
     }
-
-    // 副露接在手牌右侧
     if (view.you.melds.length) {
-      const gap = document.createElement('div');
-      gap.className = 'gap';
-      hand.appendChild(gap);
       for (const meld of view.you.melds) {
         const wrap = document.createElement('div');
-        wrap.className = 'meld' + (meld.type === 'ankan' ? ' ankan' : '');
+        wrap.className = 'meld';
         for (const t of meld.tiles) wrap.appendChild(tileEl(t, 'sm'));
         hand.appendChild(wrap);
       }
@@ -588,18 +716,19 @@
       b.onclick = () => { riichiMode = false; send(action); };
       bar.appendChild(b);
     };
+    if (!legal.length) return;
     if (legal.some(a => a.type === 'tsumo')) add('自摸', { type: 'tsumo' }, true);
     if (legal.some(a => a.type === 'ron')) add('荣和', { type: 'ron' }, true);
     if (legal.some(a => a.type === 'kyuushu')) add('九种九牌', { type: 'kyuushu' });
     if (legal.some(a => a.type === 'pon')) add('碰', { type: 'pon' });
     for (const a of legal.filter(x => x.type === 'chi')) {
-      add('吃 ' + a.tiles.map(t => faceOf(t).text + SUITS[Math.floor(kindOf(t) / 9)]).join(''), { type: 'chi', tiles: a.tiles });
+      add('吃', { type: 'chi', tiles: a.tiles });
     }
     for (const a of legal.filter(x => x.type === 'kan')) {
       const label = a.kanType === 'ankan' ? '暗杠' : a.kanType === 'kakan' ? '加杠' : '杠';
       add(label, a.kanType ? { type: 'kan', kind: a.kind, kanType: a.kanType } : { type: 'kan' });
     }
-    if (legal.some(a => a.type === 'pass')) add('过', { type: 'pass' }, false);
+    if (legal.some(a => a.type === 'pass')) add('过', { type: 'pass' });
     if (legal.some(a => a.type === 'discard' && a.riichi)) {
       const b = document.createElement('button');
       b.className = 'act' + (riichiMode ? ' hot' : '');
@@ -658,7 +787,6 @@
         card.appendChild(t);
       }
     }
-
     const lines = document.createElement('div');
     lines.className = 'score-lines';
     lines.style.marginTop = '12px';
