@@ -66,6 +66,7 @@ function createGame(opts) {
     players: [0, 1, 2, 3].map((seat) => ({
       seat: seat,
       name: '玩家' + (seat + 1),
+      char: null,
       hand: [],
       melds: [],
       discards: [],
@@ -1100,6 +1101,7 @@ function publicView(st, seat) {
     players: st.players.map((p, i) => ({
       seat: i,
       name: p.name,
+      char: p.char || null,
       score: p.score,
       handCount: p.hand.length + (p.drawn !== null ? 1 : 0),
       hand: i === seat ? T.sortTiles(p.hand) : null,

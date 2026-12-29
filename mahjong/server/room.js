@@ -23,6 +23,7 @@ class Room {
       return {
         seat: i,
         name: s.name,
+        char: s.char || null,
         connected: !!s.connected,
         score: this.state ? this.state.players[i].score : null,
       };
@@ -33,7 +34,8 @@ class Room {
     return this.seats.findIndex((s) => s && s.conn === conn);
   }
 
-  join(conn, name) {
+  join(conn, name, char) {
+    const ch = typeof char === 'string' ? char.replace(/[^a-z0-9-]/gi, '').slice(0, 12) : '';
     let seat = this.seatOf(conn);
     if (seat < 0) {
       // 未开局优先坐空位
@@ -46,14 +48,18 @@ class Room {
         conn.send(S2C.error({ message: '房间已满，请稍后再试' }));
         return;
       }
-      this.seats[seat] = { conn: conn, name: name || '玩家' + (seat + 1), connected: true };
+      this.seats[seat] = { conn: conn, name: name || '玩家' + (seat + 1), char: ch || null, connected: true };
     } else {
       this.seats[seat].connected = true;
       if (name) this.seats[seat].name = name;
+      if (ch) this.seats[seat].char = ch;
     }
     conn.roomSeat = seat;
     conn.roomId = this.id;
-    if (this.state) this.state.players[seat].name = this.seats[seat].name;
+    if (this.state) {
+      this.state.players[seat].name = this.seats[seat].name;
+      this.state.players[seat].char = this.seats[seat].char;
+    }
     conn.send(S2C.joined({ seat: seat, room: this.id, seats: this.seatInfo() }));
     this.broadcastRoom();
 
@@ -88,7 +94,7 @@ class Room {
     }
     if (!msg || !msg.type) return;
     if (msg.type === C2S.JOIN) {
-      this.join(conn, msg.name);
+      this.join(conn, msg.name, msg.char);
       return;
     }
     if (msg.type === C2S.PING) {
@@ -154,7 +160,10 @@ class Room {
     const seed = this.opts.seed || this.id + ':' + Date.now();
     this.state = G.createGame({ seed: seed, config: this.opts.config || {} });
     this.seats.forEach((s, i) => {
-      if (s) this.state.players[i].name = s.name;
+      if (s) {
+        this.state.players[i].name = s.name;
+        this.state.players[i].char = s.char || null;
+      }
     });
     this.sync();
     this.arm();
