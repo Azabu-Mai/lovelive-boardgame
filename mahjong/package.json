@@ -1,0 +1,14 @@
+{
+  "name": "mahjong-online",
+  "version": "0.1.0",
+  "private": true,
+  "description": "日麻联机骨架：服务端权威引擎 + 4 人房间 + 零账号",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/engine.test.js && node test/e2e.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
