@@ -1,0 +1,14 @@
+{
+  "name": "llmahjong",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "同人日麻联机 MVP 骨架（房间制 / 服务端权威 / 零账号）",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/engine.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

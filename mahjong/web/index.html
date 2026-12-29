@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>同人日麻 · 联机骨架</title>
+<style>
+  /* ---- 同人化主题：后续换皮肤只需要改这里的变量 ---- */
+  :root {
+    --table: #14352a;
+    --table-2: #0f2a21;
+    --panel: #1b4536;
+    --line: #2f6b53;
+    --text: #eaf3ee;
+    --muted: #9dbfb0;
+    --tile-face: #f6efdd;
+    --tile-ink: #2b2b2b;
+    --tile-back: #2f6b53;
+    --accent: #f0a04b;
+    --danger: #e05b4b;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--table);
+    color: var(--text); font: 14px/1.6 "PingFang SC", system-ui, sans-serif;
+    display: flex; justify-content: center; padding: 16px;
+  }
+  #app { width: 100%; max-width: 980px; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input, button { font: inherit; border-radius: var(--radius); }
+  input { flex: 1; min-width: 120px; padding: 8px 12px; background: var(--table-2); color: var(--text); border: 1px solid var(--line); }
+  button { padding: 8px 16px; background: var(--line); color: var(--text); border: 1px solid transparent; cursor: pointer; }
+  button:hover { filter: brightness(1.15); }
+  button.primary { background: var(--accent); color: #201000; font-weight: 600; }
+  button.ghost { background: transparent; border-color: var(--line); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .code { font: 600 22px/1.2 ui-monospace, monospace; letter-spacing: 4px; color: var(--accent); }
+  .seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .seat { background: var(--table-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; font-size: 12px; }
+  .seat.me { border-color: var(--accent); }
+  .seat .name { font-weight: 600; font-size: 13px; }
+  .tag { display: inline-block; padding: 0 6px; border-radius: 99px; background: var(--line); font-size: 11px; margin-left: 4px; }
+  .tag.ready { background: #2f8f5b; }
+  .tag.off { background: #6b3a3a; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pbox { background: var(--table-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; min-height: 96px; }
+  .pbox.active { border-color: var(--accent); }
+  .pbox .head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .river { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 6px; }
+  .tile {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 34px; padding: 0 3px;
+    background: var(--tile-face); color: var(--tile-ink);
+    border-radius: 4px; font-size: 13px; font-weight: 600;
+    border-bottom: 2px solid #c9bfa6; user-select: none;
+  }
+  .tile.small { min-width: 20px; height: 26px; font-size: 11px; }
+  .tile.drawn { outline: 2px solid var(--accent); }
+  .tile.clickable { cursor: pointer; }
+  .tile.clickable:hover { transform: translateY(-4px); }
+  .hand { display: flex; gap: 3px; flex-wrap: wrap; margin: 10px 0; }
+  .melds { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .meld { display: flex; gap: 1px; padding: 2px; border: 1px dashed var(--line); border-radius: 4px; }
+  .info { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .info b { color: var(--text); }
+  #log { font: 12px/1.7 ui-monospace, monospace; color: var(--muted); max-height: 140px; overflow: auto; white-space: pre-wrap; }
+  #result { border-color: var(--accent); }
+  .winline { font-size: 13px; margin: 4px 0; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--danger); color: #fff; padding: 8px 16px; border-radius: var(--radius); font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>同人日麻 · 联机骨架 v0.1</h1>
+  <div class="sub">房间制 / 服务端权威 / 零账号 —— 表现层待同人化</div>
+
+  <!-- 大厅 -->
+  <div id="lobby" class="card">
+    <div class="row">
+      <input id="name" placeholder="你的名字" maxlength="8" />
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="btn-create">创建房间</button>
+      <input id="code" placeholder="房间码" maxlength="4" style="max-width:120px" />
+      <button id="btn-join">加入</button>
+    </div>
+  </div>
+
+  <!-- 房间 -->
+  <div id="room" class="card hidden">
+    <div class="row">
+      <span>房间码</span><span class="code" id="room-code">----</span>
+      <button class="ghost" id="btn-copy">复制</button>
+      <button class="ghost" id="btn-ready">准备</button>
+      <button class="primary" id="btn-start" disabled>开始对局</button>
+    </div>
+    <div class="seats" id="seats"></div>
+  </div>
+
+  <!-- 对局 -->
+  <div id="game" class="hidden">
+    <div class="card">
+      <div class="info" id="game-info"></div>
+      <div class="board" id="board"></div>
+    </div>
+    <div class="card">
+      <div class="info" id="my-info"></div>
+      <div class="hand" id="my-hand"></div>
+      <div class="melds" id="my-melds"></div>
+      <div class="row" style="margin-top:8px" id="actions"></div>
+    </div>
+    <div class="card" id="result-wrap" style="display:none">
+      <div class="info" id="result-info"></div>
+      <div id="result-body"></div>
+    </div>
+    <div class="card"><div id="log"></div></div>
+  </div>
+</div>
+
+<script>
+const SUIT = { m: '万', p: '筒', s: '索' };
+const HONOR = ['东', '南', '西', '北', '白', '发', '中'];
+const WIND = ['东', '南', '西', '北'];
+
+function tileLabel(t) {
+  const n = t[0], s = t[1];
+  if (s === 'z') return HONOR[Number(n) - 1];
+  return (n === '0' ? '赤' : n) + SUIT[s];
+}
+
+const el = (id) => document.getElementById(id);
+const state = {
+  ws: null,
+  token: localStorage.getItem('llmj.token') || '',
+  code: localStorage.getItem('llmj.room') || '',
+  seat: -1,
+  view: null,
+  lobby: null,
+  riichiMode: false,
+  name: localStorage.getItem('llmj.name') || '',
+};
+
+el('name').value = state.name;
+
+function toast(msg) {
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2200);
+}
+
+function send(type, data = {}) {
+  if (!state.ws || state.ws.readyState !== 1) return;
+  state.ws.send(JSON.stringify({ v: 1, type, data }));
+}
+
+function log(line) {
+  const box = el('log');
+  box.textContent += line + '\n';
+  box.scrollTop = box.scrollHeight;
+}
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  state.ws = new WebSocket(`${proto}://${location.host}`);
+  state.ws.onopen = () => {
+    if (state.token) send('session.resume', { token: state.token });
+  };
+  state.ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    handle(msg);
+  };
+  state.ws.onclose = () => {
+    log('· 连接断开，3 秒后重连…');
+    setTimeout(connect, 3000);
+  };
+}
+
+function handle(msg) {
+  const d = msg.data || {};
+  switch (msg.type) {
+    case 'room.joined':
+      state.token = d.token;
+      state.code = d.code;
+      state.seat = d.seat;
+      localStorage.setItem('llmj.token', d.token);
+      localStorage.setItem('llmj.room', d.code);
+      el('room-code').textContent = d.code;
+      el('lobby').classList.add('hidden');
+      el('room').classList.remove('hidden');
+      if (d.reconnected) log('· 已恢复座位');
+      break;
+    case 'lobby':
+      renderLobby(d);
+      break;
+    case 'game.start':
+      el('room').classList.add('hidden');
+      el('game').classList.remove('hidden');
+      log('· 对局开始');
+      break;
+    case 'state':
+      renderGame(d);
+      break;
+    case 'event':
+      renderEvent(d);
+      break;
+    case 'error':
+      toast(d.msg || d.code);
+      if (d.code === 'SESSION_EXPIRED') {
+        localStorage.removeItem('llmj.token');
+        localStorage.removeItem('llmj.room');
+        state.token = '';
+        state.code = '';
+      }
+      break;
+    default:
+      break;
+  }
+}
+
+function renderLobby(d) {
+  state.lobby = d;
+  el('room-code').textContent = d.code;
+  const seats = el('seats');
+  seats.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const p = d.players[i];
+    const div = document.createElement('div');
+    div.className = 'seat' + (i === state.seat ? ' me' : '');
+    div.innerHTML = p
+      ? `<div class="name">${p.name}${i === d.hostSeat ? '<span class="tag">房主</span>' : ''}</div>
+         <div>${p.ready ? '<span class="tag ready">已准备</span>' : '<span class="tag">等待中</span>'}
+         ${p.connected ? '' : '<span class="tag off">掉线</span>'}</div>`
+      : '<div class="name" style="color:var(--muted)">空位</div>';
+    seats.appendChild(div);
+  }
+  const isHost = state.seat === d.hostSeat;
+  el('btn-start').disabled = !(isHost && d.playerCount === 4
+    && d.players.every((p) => p && p.ready));
+  const me = d.players[state.seat];
+  el('btn-ready').textContent = me && me.ready ? '取消准备' : '准备';
+}
+
+function meldHtml(m, small) {
+  const cls = small ? 'tile small' : 'tile';
+  return `<div class="meld">${m.tiles.map((t) => `<span class="${cls}">${tileLabel(t)}</span>`).join('')}</div>`;
+}
+
+function renderGame(v) {
+  state.view = v;
+  const g = v.round;
+  el('game-info').innerHTML = `
+    <span>${WIND[g.bakaze - 1] || '东'}${g.kyoku}局 <b>${g.honba}</b> 本场</span>
+    <span>剩余 <b>${v.remaining}</b> 张</span>
+    <span>供托 <b>${g.riichiSticks}</b></span>
+    <span>宝牌指示 <b>${v.doraIndicators.map(tileLabel).join(' ')}</b></span>
+    <span>${v.phase === 'call' ? '鸣牌判定中…' : ''}</span>`;
+
+  const board = el('board');
+  board.innerHTML = '';
+  for (const p of v.players) {
+    const div = document.createElement('div');
+    div.className = 'pbox' + (p.seat === v.turn ? ' active' : '');
+    const wind = WIND[(p.seat - g.dealerSeat + 4) % 4];
+    div.innerHTML = `
+      <div class="head">
+        <span>${wind}${p.isDealer ? '·亲' : ''} ${p.seat === state.seat ? '（你）' : ''}</span>
+        <span><b>${p.score}</b></span>
+      </div>
+      <div class="head"><span>手牌 ${p.handCount} 张${p.riichi ? ' · 立直' : ''}</span></div>
+      <div class="river">${p.river.map((d) => `<span class="tile small">${tileLabel(d.tile)}</span>`).join('')}</div>
+      <div class="melds">${p.melds.map((m) => meldHtml(m, true)).join('')}</div>`;
+    board.appendChild(div);
+  }
+
+  const you = v.you;
+  const acts = you.actions || [];
+  const canDiscard = acts.some((a) => a.type === 'discard' || a.type === 'riichi');
+  el('my-info').innerHTML = `<span>你的手牌</span>
+    <span>${canDiscard ? '点击弃牌' : ''}</span>
+    ${acts.some((a) => a.type === 'riichi') ? '<span style="color:var(--accent)">可立直</span>' : ''}`;
+
+  const hand = el('my-hand');
+  hand.innerHTML = '';
+  const seen = new Map();
+  for (const t of you.hand) {
+    const idx = seen.get(t) || 0;
+    seen.set(t, idx + 1);
+    const btn = document.createElement('span');
+    const isDrawn = t === you.drawn && idx === 0;
+    btn.className = 'tile' + (isDrawn ? ' drawn' : '') + (canDiscard ? ' clickable' : '');
+    btn.textContent = tileLabel(t);
+    if (canDiscard) {
+      btn.onclick = () => pickTile(t);
+    }
+    hand.appendChild(btn);
+  }
+
+  el('my-melds').innerHTML = you.melds.map((m) => meldHtml(m, false)).join('');
+
+  const bar = el('actions');
+  bar.innerHTML = '';
+  const addBtn = (label, onClick, cls = '') => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.className = cls;
+    b.onclick = onClick;
+    bar.appendChild(b);
+  };
+
+  const simple = acts.filter((a) => ['tsumo', 'kyuushu', 'ron', 'pon', 'pass'].includes(a.type));
+  for (const a of simple) {
+    const labels = {
+      tsumo: '自摸', kyuushu: '九种九牌', ron: '荣和', pon: '碰', pass: '过',
+    };
+    addBtn(labels[a.type], () => send('act', { action: a }), a.type === 'ron' || a.type === 'tsumo' ? 'primary' : '');
+  }
+  for (const a of acts.filter((x) => x.type === 'kan')) {
+    addBtn(`杠 ${tileLabel(a.tile)}`, () => send('act', { action: a }));
+  }
+  for (const a of acts.filter((x) => x.type === 'chi')) {
+    addBtn(`吃 ${a.tiles.map(tileLabel).join('')}`, () => send('act', { action: a }));
+  }
+  const riichis = acts.filter((a) => a.type === 'riichi');
+  if (riichis.length) {
+    addBtn(state.riichiMode ? '取消立直' : '立直宣言', () => {
+      state.riichiMode = !state.riichiMode;
+      renderGame(state.view);
+    }, state.riichiMode ? 'primary' : 'ghost');
+  }
+
+  renderResult(v);
+}
+
+function pickTile(t) {
+  const acts = state.view.you.actions || [];
+  const type = state.riichiMode ? 'riichi' : 'discard';
+  let a = acts.find((x) => x.type === type && x.tile === t);
+  if (!a && state.riichiMode) {
+    a = acts.find((x) => x.type === 'discard' && x.tile === t);
+    toast('这张牌切后不听牌，无法立直');
+  }
+  if (!a) return;
+  state.riichiMode = false;
+  send('act', { action: a });
+}
+
+function renderResult(v) {
+  const wrap = el('result-wrap');
+  const r = v.result;
+  if (!r || (v.phase !== 'round_end' && v.phase !== 'game_end')) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  if (v.phase === 'game_end' && v.ranking) {
+    el('result-info').textContent = '终局';
+    el('result-body').innerHTML = v.ranking
+      .map((r2) => `<div class="winline">${r2.place} 位 · 座位 ${r2.seat + 1} · ${r2.score} 点</div>`)
+      .join('');
+    return;
+  }
+  if (r.type === 'agari') {
+    el('result-info').textContent = r.winners.some((w) => w.seat === state.seat) ? '你和牌了！' : '本局和牌';
+    el('result-body').innerHTML = r.winners.map((w) => `
+      <div class="winline">
+        座位 ${w.seat + 1}　${w.tsumo ? '自摸' : '荣和'}　
+        ${w.yaku.map((y) => y.name).join(' · ')}${w.dora ? ` · 宝牌${w.dora}` : ''}　
+        ${w.hanTotal} 番 ${w.fu} 符　<b>${w.points}</b> 点
+      </div>`).join('');
+  } else {
+    el('result-info').textContent = '流局';
+    el('result-body').innerHTML = `<div class="winline">${r.kind}　听牌：${
+      r.tenpai.map((t, i) => (t ? `${i + 1}号位` : null)).filter(Boolean).join('、') || '无'}</div>`;
+  }
+}
+
+function renderEvent(e) {
+  const d = e.data || {};
+  switch (e.type) {
+    case 'discard':
+      log(`· ${d.seat + 1}号位 打出 ${tileLabel(d.tile)}${d.riichi ? '（立直）' : ''}`);
+      break;
+    case 'meld':
+      log(`· ${d.seat + 1}号位 ${d.meld.type}`);
+      break;
+    case 'riichi.declare':
+      log(`· ${d.seat + 1}号位 立直`);
+      break;
+    case 'dora.reveal':
+      log(`· 新宝牌指示 ${d.indicators.map(tileLabel).join(' ')}`);
+      break;
+    case 'round.start':
+      state.riichiMode = false;
+      log(`—— ${WIND[d.round.bakaze - 1] || '东'}${d.round.kyoku}局 开始 ——`);
+      break;
+    case 'round.end':
+      if (d.type === 'agari') {
+        log(`· ${d.winners.map((w) => `${w.seat + 1}号位 ${w.hanTotal}番${w.fu}符 ${w.points}点`).join(' / ')}`);
+      } else {
+        log(`· 流局（${d.kind}）`);
+      }
+      break;
+    case 'game.end':
+      log('—— 终局 ——');
+      break;
+    default:
+      break;
+  }
+}
+
+el('btn-create').onclick = () => {
+  const name = el('name').value.trim() || '玩家';
+  localStorage.setItem('llmj.name', name);
+  send('room.create', { name, token: state.token || '' });
+};
+el('btn-join').onclick = () => {
+  const name = el('name').value.trim() || '玩家';
+  const code = el('code').value.trim().toUpperCase();
+  localStorage.setItem('llmj.name', name);
+  send('room.join', { name, code, token: state.token || '' });
+};
+el('btn-ready').onclick = () => {
+  const me = state.lobby && state.lobby.players[state.seat];
+  send('room.ready', { ready: !(me && me.ready) });
+};
+el('btn-start').onclick = () => send('game.start');
+el('btn-copy').onclick = async () => {
+  await navigator.clipboard.writeText(state.code);
+  toast('房间码已复制');
+};
+
+connect();
+</script>
+</body>
+</html>
