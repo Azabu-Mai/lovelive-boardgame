@@ -239,30 +239,112 @@ body{
 /* ---------- 结算浮层 ---------- */
 #overlay{
   position:fixed;inset:0;z-index:60;display:none;
-  align-items:center;justify-content:center;
-  background:rgba(0,0,0,.55);backdrop-filter:blur(2px);
-  padding:16px;
+  align-items:flex-start;justify-content:center;
+  background:radial-gradient(65% 55% at 50% 38%, rgba(9,38,27,.78), rgba(0,0,0,.86));
+  backdrop-filter:blur(3px);
+  padding:max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  overflow:auto;
 }
 #overlay.show{display:flex;}
 .res{
-  width:min(360px,92vw);
-  background:linear-gradient(180deg,#0d2b20,#07160f);
-  border:1px solid rgba(230,198,125,.5);
-  border-radius:16px;padding:16px 16px 12px;
-  box-shadow:0 20px 50px rgba(0,0,0,.7);
-  animation:pop .22s ease;
+  position:relative;margin:auto;
+  width:min(360px,94vw);
+  max-height:calc(100dvh - 28px);
+  display:flex;flex-direction:column;
+  background:linear-gradient(168deg, rgba(18,58,42,.985), rgba(6,22,15,.985) 62%);
+  border:1px solid rgba(230,198,125,.55);
+  border-radius:18px;
+  box-shadow:0 24px 64px rgba(0,0,0,.78), inset 0 0 0 1px rgba(255,255,255,.05),
+             inset 0 0 44px rgba(230,198,125,.07);
+  overflow:hidden;
+  animation:resIn .3s cubic-bezier(.2,.9,.3,1.15);
 }
-@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
-.res h3{margin:0 0 8px;font-size:16px;color:var(--gold);text-align:center;letter-spacing:.1em;}
-.res .who{font-size:13px;text-align:center;margin-bottom:8px;color:#fff;}
-.res .yaku{font-size:12px;color:#cfe6d8;line-height:1.7;max-height:180px;overflow:auto;}
-.res .yaku .y{display:flex;justify-content:space-between;gap:12px;}
-.res .yaku .y b{color:var(--gold);font-weight:600;}
-.res .total{margin-top:10px;text-align:center;font-size:20px;color:var(--gold);font-weight:700;}
-.res .delta{margin-top:6px;display:flex;justify-content:center;gap:10px;font-size:12px;color:var(--sub);flex-wrap:wrap;}
-.res .delta .up{color:#7ee2a8;}
-.res .delta .down{color:#ff9a9a;}
-.res .hint{margin-top:10px;text-align:center;font-size:11px;color:var(--sub);}
+.res::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,rgba(230,198,125,.35) 16%,#fff3cf 50%,rgba(230,198,125,.35) 84%,transparent);
+}
+@keyframes resIn{from{transform:translateY(10px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes rowIn{from{transform:translateY(4px);opacity:0}to{transform:none;opacity:1}}
+.res-head{padding:15px 16px 8px;text-align:center;}
+.res-title{
+  font-size:20px;font-weight:700;letter-spacing:.26em;text-indent:.26em;
+  color:#f4dfa8;text-shadow:0 0 20px rgba(230,198,125,.45), 0 1px 0 rgba(0,0,0,.5);
+}
+.res-sub{margin-top:4px;font-size:11px;color:var(--sub);letter-spacing:.06em;}
+.res-head::after{
+  content:"";display:block;height:1px;width:74%;margin:10px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(230,198,125,.55),transparent);
+}
+.res-body{padding:2px 15px 4px;overflow:auto;flex:1 1 auto;overscroll-behavior:contain;}
+.winner{animation:rowIn .3s both;}
+.winner + .winner{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(230,198,125,.22);}
+.w-top{display:flex;align-items:center;gap:7px;}
+.w-av{
+  width:26px;height:26px;flex:0 0 auto;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#241a22;
+  background:linear-gradient(140deg,#f0a6c8,#7fc8e8 60%,#c8b6f0);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);
+}
+.w-name{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.w-tag{
+  font-size:10px;line-height:1.5;padding:0 6px;border-radius:999px;
+  background:rgba(214,75,75,.16);color:#ffb3b3;border:1px solid rgba(214,75,75,.42);
+  white-space:nowrap;
+}
+.w-gain{
+  margin-left:auto;font-size:15px;font-weight:700;color:#7ee2a8;
+  font-variant-numeric:tabular-nums;
+}
+.w-hand{display:flex;gap:2px;justify-content:center;flex-wrap:nowrap;align-items:flex-end;margin:9px 0 10px;}
+.w-hand .wt{flex:1 1 0;min-width:0;max-width:26px;aspect-ratio:60/84;border-radius:3px;}
+.w-hand .wt svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));}
+.w-hand .wt.win{
+  box-shadow:0 0 0 1.5px var(--gold), 0 0 10px rgba(230,198,125,.5);
+  border-radius:4px;transform:translateY(-3px);
+}
+.yaku{display:flex;flex-direction:column;gap:3px;}
+.yaku .y{
+  display:flex;align-items:baseline;gap:8px;font-size:12px;color:#d7ead9;
+  animation:rowIn .25s both;
+}
+.yaku .y .d{flex:1;border-bottom:1px dotted rgba(230,198,125,.25);transform:translateY(-3px);}
+.yaku .y b{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.w-total{
+  display:flex;align-items:baseline;justify-content:center;gap:10px;
+  margin-top:10px;padding:7px 0;border-radius:10px;
+  background:rgba(230,198,125,.08);border:1px solid rgba(230,198,125,.2);
+}
+.w-total span{font-size:11px;color:var(--sub);}
+.w-total b{
+  font-size:23px;font-weight:700;color:var(--gold);
+  font-variant-numeric:tabular-nums;line-height:1;
+}
+.w-total b i{font-size:11px;font-style:normal;margin-left:3px;color:var(--sub);font-weight:400;}
+.draw-list{display:flex;flex-direction:column;gap:5px;padding:2px 0 6px;}
+.draw-list .drow{
+  display:flex;align-items:center;gap:8px;font-size:12px;
+  padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.03);
+}
+.draw-list .drow .nm{color:#dfeee4;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.draw-list .drow .st{font-size:10px;padding:1px 7px;border-radius:999px;}
+.draw-list .drow .st.ten{background:rgba(126,226,168,.16);color:#7ee2a8;border:1px solid rgba(126,226,168,.4);}
+.draw-list .drow .st.noten{background:rgba(255,255,255,.05);color:#8fa79b;border:1px solid rgba(255,255,255,.12);}
+.res-foot{
+  padding:9px 15px 13px;border-top:1px solid rgba(230,198,125,.16);
+  background:rgba(0,0,0,.2);
+}
+.delta-title{font-size:10px;color:var(--sub);letter-spacing:.14em;text-align:center;margin-bottom:6px;}
+.delta{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.delta .dc{
+  display:flex;align-items:baseline;gap:6px;font-size:11px;
+  padding:4px 8px;border-radius:7px;background:rgba(255,255,255,.035);
+}
+.delta .dc .nm{color:var(--sub);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.delta .dc .vl{font-weight:600;font-variant-numeric:tabular-nums;}
+.delta .dc .up{color:#7ee2a8;}
+.delta .dc .down{color:#ff9a9a;}
+.res-hint{margin-top:8px;text-align:center;font-size:11px;color:var(--sub);letter-spacing:.06em;}
 
 /* ---------- 登录 ---------- */
 #join{
@@ -707,32 +789,99 @@ function renderResult(v){
     return;
   }
   const r = v.result;
-  let body = '';
-  let title = '';
+  const rw = v.roundWind === 'E' ? '东' : v.roundWind === 'S' ? '南' : v.roundWind === 'W' ? '西' : '北';
+  const sub = rw + ' ' + v.roundNum + ' 局 · 本场 ' + v.honba + (v.kyoutaku ? ' · 供托 ' + v.kyoutaku : '');
+
+  let head;
+  let body;
   if (r.type === 'draw' || r.type === 'abort'){
-    title = r.type === 'draw' ? '荒牌流局' : (r.reason || '途中流局');
-    const tenpai = (r.tenpai || []).map((t, i) => t ? (v.players[i].name || ('玩家' + (i + 1))) + ' 听牌' : null).filter(Boolean);
-    body = '<div class="yaku">' + (tenpai.length ? tenpai.join('<br>') : '全员不听牌') + '</div>';
+    head = r.type === 'draw' ? '荒牌流局' : (r.reason || '途中流局');
+    body = drawBody(v, r);
   } else {
-    const names = (r.winners || []).map(w => (v.players[w.seat] && v.players[w.seat].name) || ('玩家' + (w.seat + 1)));
-    title = r.type === 'tsumo' ? '自摸' : '荣和';
-    body = (r.winners || []).map((w, i) => {
-      const rows = (w.yaku || []).map(y => '<div class="y"><span>' + y.name + '</span><b>' + (y.han ? y.han + ' 番' : '役满') + '</b></div>').join('');
-      const total = w.yakumanCount ? (w.yakumanCount > 1 ? w.yakumanCount + ' 倍役满' : '役满') : (w.han + ' 番 ' + w.fu + ' 符');
-      return '<div class="who">' + escapeHtml(names[i]) + ' · ' + total + '</div>' +
-        '<div class="yaku">' + rows + '</div>' +
-        '<div class="total">' + w.total + ' 点</div>' +
-        (w.pao !== null && w.pao !== undefined ? '<div class="hint">包牌：' + (v.players[w.pao] ? v.players[w.pao].name : '') + '</div>' : '');
-    }).join('<hr style="border:none;border-top:1px solid rgba(230,198,125,.2);margin:8px 0">');
+    head = r.type === 'tsumo' ? '自 摸' : '荣 和';
+    body = (r.winners || []).map((w, i) => winnerBody(v, w, i)).join('');
   }
-  const delta = (r.deltas || []).map((d, i) =>
-    '<span class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' +
-    escapeHtml((v.players[i] && v.players[i].name) || ('玩家' + (i + 1))) + ' ' + (d > 0 ? '+' : '') + d + '</span>'
+
+  el.innerHTML =
+    '<div class="res">' +
+      '<div class="res-head">' +
+        '<div class="res-title">' + escapeHtml(head) + '</div>' +
+        '<div class="res-sub">' + escapeHtml(sub) + '</div>' +
+      '</div>' +
+      '<div class="res-body">' + body + '</div>' +
+      '<div class="res-foot">' +
+        '<div class="delta-title">分 数 变 化</div>' +
+        '<div class="delta">' + deltaChips(v, r) + '</div>' +
+        '<div class="res-hint">' + (v.phase === 'game_end' ? '对局结束' : '下一局准备中…') + '</div>' +
+      '</div>' +
+    '</div>';
+  el.classList.add('show');
+}
+
+/** 单个和牌者区块 */
+function winnerBody(v, w, idx){
+  const p = v.players[w.seat] || { name: '玩家' };
+  const gain = (v.result.deltas || [])[w.seat] || 0;
+  const tiles = (w.hand || []).slice();
+  let winAt = -1;
+  for (let i = tiles.length - 1; i >= 0; i--){
+    if (kindOf(tiles[i]) === w.winTile){ winAt = i; break; }
+  }
+  const handHtml = tiles.map((t, i) =>
+    '<div class="wt' + (i === winAt ? ' win' : '') + '">' + tileSVG(t) + '</div>'
   ).join('');
-  el.innerHTML = '<div class="res"><h3>' + title + '</h3>' + body +
-    '<div class="delta">' + delta + '</div>' +
-    '<div class="hint">' + (v.phase === 'game_end' ? '对局结束' : '下一局准备中…') + '</div></div>';
-  if (!el.classList.contains('show')) el.classList.add('show');
+
+  const yakuRows = (w.yaku || []).map((y, i) =>
+    '<div class="y" style="animation-delay:' + (i * 30) + 'ms">' +
+      '<span>' + escapeHtml(y.name) + '</span><span class="d"></span>' +
+      '<b>' + (w.yakumanCount ? '役满' : (y.han || 0) + ' 番') + '</b>' +
+    '</div>'
+  ).join('');
+
+  const tags = [];
+  if (p.riichi) tags.push('立直');
+  if (w.pao !== null && w.pao !== undefined) tags.push('包');
+  if (idx === 0 && (v.result.winners || []).length > 1) tags.push('首家');
+
+  const fuText = w.yakumanCount
+    ? (w.yakumanCount > 1 ? w.yakumanCount + ' 倍役满' : '役满')
+    : (w.han + ' 番 ' + w.fu + ' 符');
+
+  return '<div class="winner">' +
+    '<div class="w-top">' +
+      '<div class="w-av">' + escapeHtml((p.name || 'P').slice(0, 1)) + '</div>' +
+      '<div class="w-name">' + escapeHtml(p.name || '玩家') + '</div>' +
+      tags.map(t => '<span class="w-tag">' + t + '</span>').join('') +
+      '<div class="w-gain">' + (gain > 0 ? '+' : '') + gain + '</div>' +
+    '</div>' +
+    '<div class="w-hand">' + handHtml + '</div>' +
+    '<div class="yaku">' + (yakuRows || '<div class="y"><span>无役</span></div>') + '</div>' +
+    '<div class="w-total"><span>' + fuText + '</span><b>' + w.total + '<i>点</i></b></div>' +
+  '</div>';
+}
+
+/** 流局区块 */
+function drawBody(v, r){
+  const tenpai = r.tenpai || [];
+  const rows = v.players.map((p, i) =>
+    '<div class="drow">' +
+      '<span class="nm">' + escapeHtml(p.name || ('玩家' + (i + 1))) + '</span>' +
+      '<span class="st ' + (tenpai[i] ? 'ten' : 'noten') + '">' + (tenpai[i] ? '听牌' : '不听') + '</span>' +
+    '</div>'
+  ).join('');
+  return '<div class="draw-list">' + rows + '</div>';
+}
+
+/** 四家分数变化 */
+function deltaChips(v, r){
+  return v.players.map((p, i) => {
+    const d = (r.deltas || [])[i] || 0;
+    const cls = d > 0 ? 'up' : d < 0 ? 'down' : '';
+    return '<div class="dc">' +
+      '<span class="nm">' + escapeHtml(p.name || ('玩家' + (i + 1))) + '</span>' +
+      '<span class="vl ' + cls + '">' + (d > 0 ? '+' : '') + d + '</span>' +
+    '</div>';
+  }).join('');
 }
 
 function escapeHtml(s){
@@ -910,14 +1059,49 @@ function demoView(){
   };
 }
 
+/** 预览用结算数据（?demo=1&res=1 时展示） */
+function demoResult(){
+  return {
+    type: 'ron',
+    winners: [{
+      seat: 0,
+      from: 2,
+      hand: [1, 2, 3, 4, 5, 6, 9, 10, 11, 20, 21, 22, 31, 31],
+      melds: [],
+      winTile: 31,
+      yaku: [
+        { name: '立直', han: 1 },
+        { name: '平和', han: 1 },
+        { name: '断幺九', han: 1 },
+        { name: '一杯口', han: 1 }
+      ],
+      han: 4,
+      fu: 30,
+      yakumanCount: 0,
+      total: 7700,
+      pao: null
+    }],
+    deltas: [7700, 0, -7700, 0],
+    kyoutakuGained: 0,
+    honba: 1,
+    dealerWon: true,
+    scores: [36200, 24200, 18100, 21500]
+  };
+}
+
 function startDemo(){
   state.demo = true;
   state.view = demoView();
+  if (new URLSearchParams(location.search).get('res') === '1'){
+    state.view.phase = 'end';
+    state.view.result = demoResult();
+    state.view.actions = [];
+  }
   $('#join').classList.remove('show');
   renderAll();
   setInterval(() => {
     // 演示：轻微轮转当前行动者，便于观察高亮
-    if (!state.view) return;
+    if (!state.view || state.view.phase === 'end') return;
     state.view.turn = (state.view.turn + 1) % 4;
     state.view.phase = 'discard';
     renderSeats(state.view);
