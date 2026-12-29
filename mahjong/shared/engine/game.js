@@ -1017,7 +1017,9 @@ function publicView(state, seat) {
     players: state.players.map((x) => ({
       seat: x.seat,
       handCount: x.hand.length,
-      melds: x.melds,
+      melds: x.seat === seat
+        ? x.melds
+        : x.melds.map((m) => (m.type === 'ankan' ? { ...m, tiles: m.tiles.map(() => null) } : m)),
       river: x.river,
       score: x.score,
       riichi: x.riichi,

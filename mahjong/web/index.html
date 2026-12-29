@@ -101,13 +101,30 @@
   .pc.active{border-color:var(--gold);box-shadow:0 0 0 1px rgba(232,200,122,.55),0 0 22px rgba(232,200,122,.22);}
   .pc.active .avatar{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(232,200,122,.5);}
 
-  /* 牌区 */
-  .zone{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;gap:6px;}
-  .zone.top{grid-area:top;flex-direction:column;align-self:end;justify-content:flex-end;padding-bottom:2px;}
-  .zone.bottom{grid-area:bottom;align-self:end;justify-content:center;padding-bottom:2px;}
-  .zone.left{grid-area:left;flex-direction:row;justify-self:start;align-items:center;}
-  .zone.right{grid-area:right;flex-direction:row-reverse;justify-self:end;align-items:center;}
-  .zone .stack{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;}
+  /* 外圈：手牌背面 + 副露（贴边） */
+  .zone{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;gap:4px;}
+  .zone.top{grid-area:top;flex-direction:column;align-self:start;justify-content:flex-start;}
+  .zone.left{grid-area:left;flex-direction:column;justify-self:start;align-items:flex-start;}
+  .zone.right{grid-area:right;flex-direction:column;justify-self:end;align-items:flex-end;}
+
+  /* 内圈：四家牌河围着中央信息盘 */
+  .ring{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:72%;height:66%;display:grid;
+    grid-template-columns:1fr auto 1fr;grid-template-rows:1fr auto 1fr;
+    grid-template-areas:". rt ." "rl plate rr" ". rb .";
+    gap:8px;pointer-events:none;
+  }
+  .rv{display:grid;gap:3px;}
+  .rv.rt{grid-area:rt;justify-self:center;align-self:start;
+    grid-template-columns:repeat(6,auto);grid-auto-rows:auto;grid-auto-flow:row;}
+  .rv.rb{grid-area:rb;justify-self:center;align-self:end;
+    grid-template-columns:repeat(6,auto);grid-auto-rows:auto;grid-auto-flow:row;}
+  .rv.rl{grid-area:rl;justify-self:start;align-self:center;
+    grid-auto-flow:column;grid-template-rows:repeat(6,auto);grid-auto-columns:auto;}
+  .rv.rr{grid-area:rr;justify-self:end;align-self:center;direction:rtl;
+    grid-auto-flow:column;grid-template-rows:repeat(6,auto);grid-auto-columns:auto;}
+  .rc{position:relative;}
 
   /* 牌 */
   .tile{
@@ -143,19 +160,14 @@
   .backs.vert{flex-direction:column;}
   .hgap{flex:0 0 7px;width:7px;}
   .vgap{flex:0 0 7px;height:7px;}
-  .river{display:grid;grid-template-columns:repeat(6,auto);gap:3px;justify-content:center;}
-  .river.vert{grid-template-columns:repeat(3,auto);}
   .melds{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
-  .meld{display:flex;gap:2px;padding:1px;border-radius:4px;background:rgba(0,0,0,.24);}
-  .rot{display:flex;align-items:center;justify-content:center;}
-  .rot>.tile{transform:rotate(90deg);}
-  .rot.sm{width:33px;height:24px;}
-  .rot.xs{width:22px;height:16px;}
+  .meld{display:flex;align-items:center;gap:2px;padding:1px;border-radius:4px;background:rgba(0,0,0,.22);}
+  .meld .rc{position:relative;}
 
   /* 中央信息盘 */
   .center{
-    grid-area:center;align-self:center;justify-self:center;
-    width:min(88%,340px);aspect-ratio:1/1;max-height:100%;z-index:1;
+    grid-area:plate;align-self:center;justify-self:center;
+    width:min(100%,264px);aspect-ratio:1/1;max-height:100%;z-index:1;
     display:grid;grid-template-columns:0.75fr 1.5fr 0.75fr;grid-template-rows:0.75fr 1.5fr 0.75fr;
     grid-template-areas:
       ". sc-top ."
@@ -276,18 +288,24 @@
     <div class="zone top" id="zTop"></div>
     <div class="zone left" id="zLeft"></div>
     <div class="zone right" id="zRight"></div>
-    <div class="zone bottom" id="zBottom"></div>
 
-    <div class="center">
-      <div class="sc top" id="scTop">-</div>
-      <div class="sc left" id="scLeft">-</div>
-      <div class="sc right" id="scRight">-</div>
-      <div class="sc bottom self" id="scBottom">-</div>
-      <div class="mid">
-        <div class="round" id="cRound">東1局</div>
-        <div class="meta" id="cMeta">本场 0 · 供托 0</div>
-        <div class="wall" id="cWall">残 0</div>
-        <div class="dora" id="cDora"></div>
+    <div class="ring">
+      <div class="rv rt" id="rvTop"></div>
+      <div class="rv rl" id="rvLeft"></div>
+      <div class="rv rr" id="rvRight"></div>
+      <div class="rv rb" id="rvBottom"></div>
+
+      <div class="center">
+        <div class="sc top" id="scTop">-</div>
+        <div class="sc left" id="scLeft">-</div>
+        <div class="sc right" id="scRight">-</div>
+        <div class="sc bottom self" id="scBottom">-</div>
+        <div class="mid">
+          <div class="round" id="cRound">東1局</div>
+          <div class="meta" id="cMeta">本场 0 · 供托 0</div>
+          <div class="wall" id="cWall">残 0</div>
+          <div class="dora" id="cDora"></div>
+        </div>
       </div>
     </div>
 
@@ -431,33 +449,64 @@
     el.className = 'tile ' + size + ' back' + (extra ? ' ' + extra : '');
     return el;
   }
-  function riverEl(river, vertical, lastIdx){
+  // 牌河：按方位把牌摆正（牌顶朝向中央），摸切的牌再多转 90°
+  const RIVER_ROT = { bottom: 0, top: 180, left: 90, right: -90 };
+  const RV_W = 24, RV_H = 33;
+
+  function rotatedTile(t, deg, w, h, extra){
+    const wrap = document.createElement('div');
+    wrap.className = 'rc';
+    const sideways = ((deg % 180) + 180) % 180 !== 0;
+    wrap.style.width = (sideways ? h : w) + 'px';
+    wrap.style.height = (sideways ? w : h) + 'px';
+    const el = tileEl(t, '', extra);
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    el.style.position = 'absolute';
+    el.style.left = '50%';
+    el.style.top = '50%';
+    el.style.transform = `translate(-50%,-50%) rotate(${deg}deg)`;
+    wrap.appendChild(el);
+    return wrap;
+  }
+
+  function riverEl(river, where, lastIdx){
     const box = document.createElement('div');
-    box.className = 'river' + (vertical ? ' vert' : '');
-    const size = vertical ? 'xs' : 'sm';
+    const base = RIVER_ROT[where];
     river.forEach((d, i) => {
       const extra = (i === lastIdx ? 'last ' : '') + (d.riichi ? 'drawn ' : '') + (d.called ? 'dim' : '');
-      const t = tileEl(d.tile, size, extra);
-      if (d.tsumogiri) {
-        const wrap = document.createElement('div');
-        wrap.className = 'rot ' + size;
-        wrap.appendChild(t);
-        box.appendChild(wrap);
-      } else {
-        box.appendChild(t);
-      }
+      const deg = base + (d.tsumogiri ? 90 : 0);
+      box.appendChild(rotatedTile(d.tile, deg, RV_W, RV_H, extra));
     });
     return box;
   }
-  function meldsEl(melds, size){
+
+  // 副露：被吃/碰/杠的那张牌旋转，并按来源方位摆到相应一端
+  function meldEl(m, ownerSeat, size, tileW, tileH){
+    const box = document.createElement('div');
+    box.className = 'meld';
+    const tiles = m.tiles || [];
+    const rel = m.from === undefined ? -1 : (((m.from - ownerSeat) % 4) + 4) % 4;
+    let calledIdx = -1;
+    if (m.type === 'pon' || m.type === 'chi' || m.type === 'minkan' || m.type === 'kakan') {
+      if (rel === 3) calledIdx = 0;                        // 上家 → 左端
+      else if (rel === 2) calledIdx = 1;                   // 对家 → 中间
+      else if (rel === 1) calledIdx = m.type === 'kakan' ? 2 : tiles.length - 1; // 下家 → 右端
+    }
+    tiles.forEach((t, i) => {
+      if (t == null) { box.appendChild(backEl(size)); return; }
+      const hiddenKan = m.type === 'ankan' && (i === 0 || i === 3);
+      if (hiddenKan) { box.appendChild(backEl(size)); return; }
+      if (i === calledIdx) box.appendChild(rotatedTile(t, 90, tileW, tileH, ''));
+      else box.appendChild(tileEl(t, size));
+    });
+    return box;
+  }
+
+  function meldsEl(melds, ownerSeat, size, tileW, tileH){
     const box = document.createElement('div');
     box.className = 'melds';
-    for (const m of melds || []) {
-      const wrap = document.createElement('div');
-      wrap.className = 'meld';
-      for (const t of m.tiles) wrap.appendChild(tileEl(t, size));
-      box.appendChild(wrap);
-    }
+    for (const m of melds || []) box.appendChild(meldEl(m, ownerSeat, size, tileW, tileH));
     return box;
   }
   function cardEl(p, isSelf){
@@ -493,11 +542,11 @@
       players: [
         { seat:0, handCount:14, melds:[], score:25000, riichi:false, ippatsu:false, dealer:true, wind:'東',
           river: mkRiver([[7,false],[8,true],[17,false]]) },
-        { seat:1, handCount:13, melds:[], score:26800, riichi:false, ippatsu:false, dealer:false, wind:'南',
+        { seat:1, handCount:10, melds:[{ type:'minkan', kind:9, tiles:[9,9,9,9], from:2 }], score:26800, riichi:false, ippatsu:false, dealer:false, wind:'南',
           river: mkRiver([[9,true],[10,false],[19,true],[20,false],[28,false],[29,true]]) },
-        { seat:2, handCount:10, melds:[{ type:'pon', kind:31, tiles:[31,31,31], from:1 }], score:23500, riichi:true, ippatsu:false, dealer:false, wind:'西',
+        { seat:2, handCount:10, melds:[{ type:'pon', kind:31, tiles:[31,31,31], from:0 }], score:23500, riichi:true, ippatsu:false, dealer:false, wind:'西',
           river: mkRiver([[27,false],[30,true],[2,true],[14,false]]) },
-        { seat:3, handCount:13, melds:[], score:24700, riichi:false, ippatsu:false, dealer:false, wind:'北',
+        { seat:3, handCount:10, melds:[{ type:'chi', kind:4, tiles:[4,5,6], from:2 }], score:24700, riichi:false, ippatsu:false, dealer:false, wind:'北',
           river: mkRiver([[33,true],[21,false],[22,true]]) },
       ],
       lastDiscard: { seat: 0, tile: 17, tsumogiri: false, riichi: false },
@@ -627,11 +676,12 @@
       box.classList.toggle('active', view.turn === s && view.phase === 'discard');
     }
 
-    // 牌区
+    // 外圈：手牌背面 + 副露
     renderZone('zTop', (seat + 2) % 4, 'top');
     renderZone('zLeft', (seat + 3) % 4, 'left');
     renderZone('zRight', (seat + 1) % 4, 'right');
-    renderZone('zBottom', seat, 'bottom');
+    // 内圈：四家牌河
+    renderRivers();
 
     renderHand();
     renderActions();
@@ -644,28 +694,40 @@
     const vertical = where === 'left' || where === 'right';
     box.innerHTML = '';
 
-    if (where !== 'bottom') {
-      const waiting = view.phase === 'discard' && view.turn === s;
-      const back = vertical ? 'xxs' : 'xs';
-      const backs = document.createElement('div');
-      backs.className = 'backs' + (vertical ? ' vert' : '');
-      const split = waiting ? p.handCount - 1 : p.handCount;
-      for (let i = 0; i < split; i++) backs.appendChild(backEl(back));
-      if (waiting) {
-        const gap = document.createElement('div');
-        gap.className = vertical ? 'vgap' : 'hgap';
-        backs.appendChild(gap);
-        backs.appendChild(backEl(back, 'drawn'));
-      }
-      box.appendChild(backs);
+    const waiting = view.phase === 'discard' && view.turn === s;
+    const back = vertical ? 'xxs' : 'xs';
+    const backs = document.createElement('div');
+    backs.className = 'backs' + (vertical ? ' vert' : '');
+    const split = waiting ? p.handCount - 1 : p.handCount;
+    for (let i = 0; i < split; i++) backs.appendChild(backEl(back));
+    if (waiting) {
+      const gap = document.createElement('div');
+      gap.className = vertical ? 'vgap' : 'hgap';
+      backs.appendChild(gap);
+      backs.appendChild(backEl(back, 'drawn'));
     }
+    box.appendChild(backs);
 
-    const stack = document.createElement('div');
-    stack.className = 'stack';
-    if (p.melds && p.melds.length) stack.appendChild(meldsEl(p.melds, vertical ? 'xxs' : 'xs'));
-    const lastIdx = (view.lastDiscard && view.lastDiscard.seat === s) ? p.river.length - 1 : -1;
-    stack.appendChild(riverEl(p.river, vertical, lastIdx));
-    box.appendChild(stack);
+    if (p.melds && p.melds.length) {
+      box.appendChild(meldsEl(p.melds, s, vertical ? 'xxs' : 'xs', vertical ? 12 : 16, vertical ? 17 : 22));
+    }
+  }
+
+  function renderRivers(){
+    const map = [
+      ['rvTop', (seat + 2) % 4, 'top'],
+      ['rvLeft', (seat + 3) % 4, 'left'],
+      ['rvRight', (seat + 1) % 4, 'right'],
+      ['rvBottom', seat, 'bottom'],
+    ];
+    for (const [id, s, where] of map) {
+      const box = $(id);
+      const p = view.players[s];
+      box.innerHTML = '';
+      const lastIdx = (view.lastDiscard && view.lastDiscard.seat === s) ? p.river.length - 1 : -1;
+      const r = riverEl(p.river, where, lastIdx);
+      while (r.firstChild) box.appendChild(r.firstChild);
+    }
   }
 
   function renderHand(){
@@ -695,12 +757,7 @@
       draw(tail);
     }
     if (view.you.melds.length) {
-      for (const meld of view.you.melds) {
-        const wrap = document.createElement('div');
-        wrap.className = 'meld';
-        for (const t of meld.tiles) wrap.appendChild(tileEl(t, 'sm'));
-        hand.appendChild(wrap);
-      }
+      for (const meld of view.you.melds) hand.appendChild(meldEl(meld, seat, 'sm', 24, 33));
     }
   }
 
