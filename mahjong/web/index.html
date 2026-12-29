@@ -110,15 +110,15 @@
   </div>
 
   <div class="table hidden" id="tablePanel">
-    <div class="seat top" id="seat2"></div>
-    <div class="seat left" id="seat1"></div>
-    <div class="seat right" id="seat3"></div>
+    <div class="seat top" id="seatT"></div>
+    <div class="seat left" id="seatL"></div>
+    <div class="seat right" id="seatR"></div>
     <div class="center">
       <div class="sub" style="margin:0">宝牌指示牌</div>
       <div class="tiles" id="doraTiles"></div>
       <div class="notice" id="turnNotice"></div>
     </div>
-    <div class="seat bottom" id="seat0"></div>
+    <div class="seat bottom" id="seatB"></div>
   </div>
 
   <div class="hand hidden" id="handPanel">
@@ -257,8 +257,15 @@
     $('doraTiles').innerHTML = '';
     $('doraTiles').appendChild(tilesEls(view.doraIndicators, { small: true }));
 
-    for (let s = 0; s < 4; s++){
-      const box = $('seat' + s);
+    // 按相对座位摆放：自己在下，下家在右，对家在上，上家在左（逆时针）
+    const slots = [
+      { id: 'seatB', s: seat },
+      { id: 'seatR', s: (seat + 1) % 4 },
+      { id: 'seatT', s: (seat + 2) % 4 },
+      { id: 'seatL', s: (seat + 3) % 4 },
+    ];
+    for (const { id, s } of slots) {
+      const box = $(id);
       if (!box) continue;
       const p = view.players[s];
       box.classList.toggle('active', view.turn === s && view.phase !== 'roundEnd' && view.phase !== 'gameEnd');

@@ -27,7 +27,8 @@ class Room {
       conn.send({ type: 'error', message: '对局已开始，无法加入' });
       return -1;
     }
-    const seat = this.seats.findIndex((s) => s === null);
+    let seat = this.seats.findIndex((s) => s === null);
+    if (seat < 0) seat = this.seats.findIndex((s) => s && s.offline); // 回收掉线座位
     if (seat < 0) {
       conn.send({ type: 'error', message: '房间已满' });
       return -1;
@@ -37,13 +38,18 @@ class Room {
     conn.onClose(() => this.onLeave(seat));
     conn.send({ type: 'joined', seat, roomId: this.id });
     this.broadcastSeats();
-    if (this.seats.every(Boolean)) this.start();
+    if (this.seats.every((s) => s && !s.offline)) this.start();
     return seat;
   }
 
   onLeave(seat) {
     const p = this.seats[seat];
     if (!p) return;
+    if (!this.started) {
+      this.seats[seat] = null; // 未开局直接释放座位
+      this.broadcastSeats();
+      return;
+    }
     p.offline = true;
     this.broadcastSeats();
   }
