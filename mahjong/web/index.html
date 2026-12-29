@@ -59,6 +59,16 @@ body{
   content:"";position:absolute;left:50%;top:50%;width:15px;height:1px;
   background:currentColor;transform:translate(-50%,-50%) rotate(-45deg);
 }
+.share-btn{
+  appearance:none;display:none;align-items:center;justify-content:center;
+  height:22px;padding:0 9px;flex:0 0 auto;
+  border-radius:11px;border:1px solid rgba(230,198,125,.34);
+  background:rgba(0,0,0,.3);color:var(--gold);
+  font-family:inherit;font-size:10px;line-height:1;letter-spacing:.06em;cursor:pointer;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.share-btn.show{display:flex;}
+.share-btn:active{background:rgba(230,198,125,.18);}
 
 /* ---------- 牌桌 ---------- */
 #board{
@@ -536,6 +546,10 @@ body{
   background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:15px;font-family:inherit;outline:none;
 }
 .joinbox input:focus{border-color:var(--gold);}
+.joinbox input[readonly]{
+  color:var(--gold);border-color:rgba(230,198,125,.16);
+  background:rgba(0,0,0,.2);letter-spacing:.08em;
+}
 .joinbox button{
   width:100%;height:46px;margin-top:20px;border-radius:12px;border:none;
   background:linear-gradient(180deg,#e8c479,#c49b45);color:#231a08;
@@ -602,6 +616,7 @@ body{
   <div id="topbar">
     <div><span class="dot" id="connDot"></span><span id="connText">连接中</span></div>
     <div class="tb-right">
+      <button id="shareBtn" class="share-btn" type="button" title="复制房间邀请链接">分享房间</button>
       <button id="bgmBtn" class="bgm-btn" type="button" title="背景音乐">♪</button>
       <span class="room" id="roomText">房间 main</span>
     </div>
@@ -640,7 +655,7 @@ body{
     <input id="nameInput" maxlength="10" placeholder="输入昵称" autocomplete="off">
     <label>牌手</label>
     <div class="chardex" id="charDex"></div>
-    <label>房间号</label>
+    <label id="roomLabel">房间号</label>
     <input id="roomInput" maxlength="16" value="main" autocomplete="off">
     <button id="joinBtn">进入牌桌</button>
     <div class="st" id="joinStatus">等待连接…</div>
@@ -813,6 +828,7 @@ const state = {
   joined: false,
   connected: false,
   roomInfo: null,
+  roomFromLink: '',
   reconnectTimer: null,
   prevDiscardTotal: null,
   pickChar: null,
@@ -1500,6 +1516,8 @@ function connect(name, room, char){
       state.room = msg.data.room;
       $('#join').classList.remove('show');
       $('#joinStatus').textContent = '已入座，等待其他玩家…';
+      refreshShareBtn();
+      try { history.replaceState(null, '', roomShareLink(state.room)); } catch (err){ /* ignore */ }
       renderTopbar();
     } else if (msg.type === 'room'){
       state.roomInfo = msg.data;
@@ -1550,9 +1568,48 @@ $('#charDex').addEventListener('click', (e) => {
   renderCharDex();
 });
 
+/* ================= 邀请链接 ================= */
+function roomShareLink(room){
+  return location.origin + location.pathname + '?room=' + encodeURIComponent(room || 'main');
+}
+
+function legacyCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e){ ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(() => true, () => legacyCopy(text));
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+
+function refreshShareBtn(){
+  const btn = $('#shareBtn');
+  if (btn) btn.classList.toggle('show', !!state.joined && !state.demo);
+}
+
+$('#shareBtn').addEventListener('click', () => {
+  const link = roomShareLink(state.room);
+  copyText(link).then((ok) => {
+    if (ok === false){ toast('复制失败，请手动复制：' + link); return; }
+    toast('邀请链接已复制，朋友打开即可加入房间 ' + state.room);
+  });
+});
+
 $('#joinBtn').addEventListener('click', () => {
   const name = ($('#nameInput').value || '').trim() || ('玩家' + (Math.floor(Math.random() * 90) + 10));
-  const room = ($('#roomInput').value || '').trim() || 'main';
+  const room = state.roomFromLink || ($('#roomInput').value || '').trim() || 'main';
   try { localStorage.setItem('mj-name', name); } catch (e){ /* ignore */ }
   $('#joinBtn').disabled = true;
   connect(name, room, state.pickChar);
@@ -1720,8 +1777,16 @@ function boot(){
     startDemo();
     return;
   }
-  const room = params.get('room');
-  if (room) $('#roomInput').value = room;
+  const room = (params.get('room') || '').trim().slice(0, 16);
+  if (room){
+    state.roomFromLink = room;
+    const input = $('#roomInput');
+    input.value = room;
+    input.readOnly = true;
+    $('#roomLabel').textContent = '房间号（来自邀请链接）';
+    $('#joinBtn').textContent = '加入房间';
+    $('#joinStatus').textContent = '邀请房间 ' + room + ' · 输入昵称、选择牌手即可加入';
+  }
 }
 
 boot();
